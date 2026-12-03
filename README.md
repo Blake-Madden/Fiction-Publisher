@@ -65,6 +65,7 @@ Refer [here](#your-book-structure) for the recommended file structure for your b
 - [X] Map pages, including two-page spreads
 - [X] Full-page illustrations
 - [X] Chapter subtitles and epigraphs
+- [X] Centered and right-aligned text
 - [X] Afterword, acknowledgments, reading group guide, and excerpt page templates
 - [X] Running headers showing the author, title, chapter, or series (PDF only)
 - [X] Customizable fonts for the main text, author name, and title
@@ -601,6 +602,13 @@ A book folder should have the following:
   The sea has never been friendly to man.
 
   — Joseph Conrad
+  :::
+  ```
+- Text such as a sign or an inscription can be centered or right-aligned with a `::: center` or `::: right` block:
+
+  ```
+  ::: center
+  NO ROOM AT THE INN
   :::
   ```
 

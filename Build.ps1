@@ -1286,6 +1286,10 @@ If ($buildPrint -ne "false")
             $content = ($parts -join $blankLine) + $chapterTop.Rest
             }
 
+        # centered and right-aligned blocks (e.g., "::: center" or "::: {.right}")
+        $content = $content -replace '(?m)^:::+[ \t]*\{?[ \t]*\.?(center|right)[ \t]*\}?[ \t]*\r?\n([\s\S]*?)\r?\n:::+[ \t]*$',
+                                     "\fp`${1}start`n`n`$2`n`n\fp`${1}end"
+
         # CriticMarkup
         # (deleted text can contain dashes, so match up to the first closing "--}")
         $content = $content -replace '({--)([\s\S]*?)(--})', '\st{$2}' # deletion

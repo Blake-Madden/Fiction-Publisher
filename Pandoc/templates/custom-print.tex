@@ -560,6 +560,12 @@ $endif$
 \newcommand{\fpepigraphsource}{\par\vspace{2pt}\raggedleft\normalfont\textemdash\,\scshape}
 \newcommand{\fpepigraphend}{\end{fp@chapterepigraph}}
 
+%% Centered and right-aligned text, from "::: center" and "::: right" blocks in the story
+\newcommand{\fpcenterstart}{\par\begingroup\centering\setlength{\parindent}{0pt}}
+\newcommand{\fpcenterend}{\par\endgroup}
+\newcommand{\fprightstart}{\par\begingroup\raggedleft\setlength{\parindent}{0pt}}
+\newcommand{\fprightend}{\par\endgroup}
+
 %% Artwork above each chapter heading in the main matter.
 %% It is drawn in the space above the heading, so it works with every chapter heading theme (but not fncychap).
 $if(chapter-image)$
