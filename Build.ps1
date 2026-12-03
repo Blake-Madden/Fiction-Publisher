@@ -1325,6 +1325,8 @@ If ($buildEpub -ne "false")
     $epubChapterNumber = 0
     $chapterName = Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'chapter-name'
     $chapterName = If ($chapterName) { $chapterName.Value } Else { 'Chapter' }
+    if ((Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'hide-chapter-name').Value -eq 'true')
+        { $chapterName = '' }
     $partNumber = 0
     $partName = Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'part-name'
     $partName = If ($partName) { $partName.Value } Else { 'Part' }
@@ -1364,7 +1366,7 @@ If ($buildEpub -ne "false")
                 { $epubChapterNumber++ }
             if ((-not $isUnnumberedEpubChapter) -and ($firstNonEmptyLine -match '^#[ \t]*(\{[^}]*\})?[ \t]*$'))
                 {
-                $chapterLabel = "$chapterName $epubChapterNumber"
+                $chapterLabel = "$chapterName $epubChapterNumber".Trim()
                 $emptyHeadingRegex = [regex]::new('^(\s*)#[ \t]*(\{[^}]*\})?[ \t]*(?=\r?$)', [Text.RegularExpressions.RegexOptions]::Multiline)
                 $content = $emptyHeadingRegex.Replace($content, ('$1# ' + $chapterLabel), 1)
                 }

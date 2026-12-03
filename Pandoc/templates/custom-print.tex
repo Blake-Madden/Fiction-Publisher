@@ -84,10 +84,18 @@ $endif$
 %% Set language and hyphenation rules from lang (e.g., fr-CA is canadien)
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 
-%% The word used for "Chapter" in chapter headings and running headers
+%% The word used for "Chapter" in chapter headings and running headers, or no word if it is hidden.
+%% \withchaptername wraps the word and the space after it, so that both are left out when it is hidden.
+\newif\ifchaptername
+$if(hide-chapter-name)$
+\setlocalecaption{\languagename}{chapter}{}
+$else$
+\chapternametrue
 $if(chapter-name)$
 \setlocalecaption{\languagename}{chapter}{$chapter-name$}
 $endif$
+$endif$
+\newcommand{\withchaptername}[1]{\ifchaptername#1\fi}
 
 %% The word used for "Part" on part pages
 $if(part-name)$
@@ -912,7 +920,7 @@ $endif$
 % A chapter with a title shows only its title, unless running-head-chapter-number is true
 \newif\ifrunningheadchapternumber
 $if(running-head-chapter-number)$\runningheadchapternumbertrue$endif$
-\renewcommand{\chaptermark}[1]{\markboth{\if\relax\detokenize{#1}\relax\@chapapp\ \chapternumber\else\ifrunningheadchapternumber\@chapapp\ \chapternumber\ --\ \fi{#1}\fi}{}}
+\renewcommand{\chaptermark}[1]{\markboth{\if\relax\detokenize{#1}\relax\withchaptername{\@chapapp\ }\chapternumber\else\ifrunningheadchapternumber\withchaptername{\@chapapp\ }\chapternumber\ --\ \fi{#1}\fi}{}}
 
 \fancyhf{} % clear default header/footer content
 \ifx\pagenumberposition\bottomcenter

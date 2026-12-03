@@ -188,6 +188,7 @@ toc: true
 # chapter-image-epub: images/chapter-epub.png
 # chapter-image-width: 1.5in
 # chapter-name: Chapter
+# hide-chapter-name: false
 # part-name: Part
 # chapter-number-words: false
 # unnumbered-chapters: Prologue; Epilogue

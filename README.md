@@ -429,6 +429,7 @@ The colophon is the last page of the print output.
   PDF output uses it in chapter headings and in running headers that show the chapter number.
   ePub output uses it for chapters with no title.
   Spelled-out numbers follow **lang**.
+- **hide-chapter-name**: `true` to show only the chapter number, such as "7" instead of "Chapter 7". Default is `false`.
 - **chapter-number-words**: `true` to spell out chapter numbers in PDF chapter headings and running headers (e.g., "Chapter One"). Default is `false`.
 - **part-name**: The word used for "Part" on part pages (default is `Part`), for example `Teil`.
   PDF part numbers are spelled out when **chapter-number-words** is `true` and Roman numerals otherwise.
