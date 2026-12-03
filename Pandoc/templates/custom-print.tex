@@ -488,16 +488,27 @@ $if(chapter-number-words)$\chapternumberwordstrue$endif$
 \usepackage{titlesec}
 \usepackage{fp}
 
-%% Hand-drawn "marker" highlight: a single-line highlight with wavy, marker-like edges
+%% Hand-drawn "marker" highlight: a single-line highlight with wavy, marker-like edges.
+%% A line break isn't allowed inside the highlight, so a chapter subtitle is left out of it and set on the line below.
+\makeatletter
 \newcommand{\marker}[1]{%
-  \if\relax\detokenize{#1}\relax\else
-  \tikz[baseline=(X.base)]{%
-    \node[inner sep=2pt, outer sep=0pt] (X) {#1};%
-    \begin{scope}[on background layer]%
-      \fill[yellow!80, decorate, decoration={random steps, segment length=4pt, amplitude=1.2pt}]%
-        ([xshift=-2pt,yshift=-2pt]X.south west) rectangle ([xshift=2pt]$$(X.north east)!0.40!(X.south east)$$);%
-    \end{scope}}%
+  \let\fp@markersubtitleline\fp@subtitleline
+  \let\fp@subtitleline\@gobble
+  \setbox0=\hbox{#1}%
+  \ifdim\wd0>\z@
+    \tikz[baseline=(X.base)]{%
+      \node[inner sep=2pt, outer sep=0pt] (X) {#1};%
+      \begin{scope}[on background layer]%
+        \fill[yellow!80, decorate, decoration={random steps, segment length=4pt, amplitude=1.2pt}]%
+          ([xshift=-2pt,yshift=-2pt]X.south west) rectangle ([xshift=2pt]$$(X.north east)!0.40!(X.south east)$$);%
+      \end{scope}}%
+    \let\fp@subtitleline\fp@markersubtitleline
+    \fp@subtitleline{title}%
+  \else
+    \let\fp@subtitleline\fp@markersubtitleline
+    \fp@subtitleline{}%
   \fi}
+\makeatother
 
 % justification
 \usepackage{ragged2e}
