@@ -74,6 +74,7 @@ Refer [here](#your-book-structure) for the recommended file structure for your b
 - [X] Formats start of chapter with drop cap and small caps
 - [X] Can convert `***` separators between scene breaks/POV changes with custom code (e.g., fleurons)
 - [X] Unindents starting paragraph of new scenes/POV changes
+- [X] Prevents widows and orphans of up to three lines (PDF only)
 - [X] Supports [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit) syntax
 
 #### Validation features

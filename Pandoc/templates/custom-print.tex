@@ -104,6 +104,20 @@ $endif$
 %% Enable widow/orphan control
 \usepackage[all,defaultlines=3]{nowidow}
 
+%% Keep a scene separator with the first three lines of the next scene.
+%% The separator is boxed so that it can't break internally, then moved to the next page if it and three lines don't fit.
+%% needspace isn't used, as it breaks early with \flushbottom.
+\newsavebox{\fpscenebox}
+\newdimen\fpscenespace
+\newcommand{\fpscenebreakstart}{\par\setbox\fpscenebox=\vbox\bgroup}
+\newcommand{\fpscenebreakend}{\par\egroup
+  \fpscenespace=\pagetotal
+  \advance\fpscenespace\ht\fpscenebox
+  \advance\fpscenespace\dp\fpscenebox
+  \advance\fpscenespace 3\baselineskip
+  \ifdim\fpscenespace>\pagegoal\break\fi
+  \box\fpscenebox\nopagebreak[4]}
+
 %% Prevent lines from spilling over
 \setlength{\emergencystretch}{3em}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}

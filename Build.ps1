@@ -1256,12 +1256,12 @@ If ($buildPrint -ne "false")
             continue
             }
 
-        # replace *** with scene separator (e.g., flourishes)
+        # replace *** with scene separator (e.g., flourishes), kept on the same page as the start of the next scene
         $sceneSeparator = Get-Content -LiteralPath "$bookDir/config.yml" | Select-String -Pattern '^scene-separator-latex:[ ]*(.*)' | % {($_.matches.groups[1].Value) }
         if ($sceneSeparator.Length -gt 0)
             {
             $content = $content -replace '([\r\n]+)([ ]*[*]{3,}[ ]*)',
-                                     "`$1$sceneSeparator"
+                                     "`$1\fpscenebreakstart`n`n$sceneSeparator`n`n\fpscenebreakend"
             }
 
         # Add drop caps (on the first paragraph below the top-level header [i.e., chapter title])
