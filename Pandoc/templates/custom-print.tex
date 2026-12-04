@@ -790,6 +790,24 @@ $endif$
 % Illustrator
 $for(contributors)$$if(contributors.illustrator)$ \vspace*{4cm} \normalsize $if(illustrated-by-header)$$illustrated-by-header$$else$Illustrated by$endif$ \par \Large \illustrator \par$endif$$endfor$
 
+% Publisher logo and name, pushed to the bottom of the page
+$if(publisher-logo)$
+  \vspace*{\fill}
+  \includegraphics[height=0.5in,width=0.6\linewidth,keepaspectratio]{$publisher-logo$} \par
+$if(publisher)$
+  \vspace*{6pt}
+$endif$
+$elseif(publisher)$
+  \vspace*{\fill}
+$endif$
+$if(publisher)$
+  {\small \MakeUppercase{\publisher}} \par
+$if(publisher-city)$
+  \vspace*{3pt}
+  {\footnotesize $publisher-city$} \par
+$endif$
+$endif$
+
 % Stop centering and single spacing everything
   \end{center}
   \end{spacing}

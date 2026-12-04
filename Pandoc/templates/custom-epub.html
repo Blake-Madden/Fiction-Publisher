@@ -44,11 +44,14 @@ $if(contributors.illustrator)$
     $endfor$
 $endif$
 $endfor$
+$if(publisher-logo-epub)$
+  <p class="publisher-logo"><img src="../media/$publisher-logo-epub$" alt="" /></p>
+$endif$
 $if(publisher)$
   <p class="publisher">$publisher$</p>
+$if(publisher-city)$
+  <p class="publisher-city">$publisher-city$</p>
 $endif$
-$if(date)$
-  <p class="date">$date$</p>
 $endif$
 </section>
 $else$

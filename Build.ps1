@@ -173,6 +173,36 @@ function Remove-EpubTocChapterImage
         { $zip.Dispose() }
     }
 
+# Adds the publisher logo to an ePub, where its title page shows it as media/publisher-logo.png (or .jpg)
+# (Pandoc only includes images from the book's text, not ones in the template)
+function Add-EpubPublisherLogo
+    {
+    param([string]$EpubPath, [string]$LogoPath)
+    $extension = [IO.Path]::GetExtension($LogoPath).ToLowerInvariant() -replace '^\.jpeg$', '.jpg'
+    $mediaType = If ($extension -eq '.png') { 'image/png' } Else { 'image/jpeg' }
+    $zip = [IO.Compression.ZipFile]::Open($EpubPath, [IO.Compression.ZipArchiveMode]::Update)
+    try
+        {
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $LogoPath, "EPUB/media/publisher-logo$extension")
+        $entry = $zip.GetEntry('EPUB/content.opf')
+        $stream = $entry.Open()
+        try
+            {
+            $reader = [IO.StreamReader]::new($stream, [Text.UTF8Encoding]::new($false), $false, 4096, $true)
+            $opf = $reader.ReadToEnd()
+            $reader.Dispose()
+            $opf = $opf.Replace('</manifest>', "  <item id=`"publisher-logo`" href=`"media/publisher-logo$extension`" media-type=`"$mediaType`" />`n  </manifest>")
+            $stream.SetLength(0)
+            $bytes = [Text.UTF8Encoding]::new($false).GetBytes($opf)
+            $stream.Write($bytes, 0, $bytes.Length)
+            }
+        finally
+            { $stream.Dispose() }
+        }
+    finally
+        { $zip.Dispose() }
+    }
+
 # Adds an HTML drop cap and small caps to the first word after '$Prefix' (a regex with one group, by default a top-level heading).
 function Add-EpubDropCap
     {
@@ -418,6 +448,17 @@ function Test-BookProject
             {
             $issues.Add([pscustomobject]@{ File = $configPath; Line = $chapterImage.Line; Severity = 'error'; Message = "$chapterImageKey '$($chapterImage.Value)' not found in '$bookPath'." })
             }
+        }
+
+    # publisher logo on the title page (path is relative to the book's folder)
+    $publisherLogo = Get-ConfigValue $lines 'publisher-logo'
+    if ($publisherLogo -and $publisherLogo.Value -notmatch '\.(png|jpe?g)$')
+        {
+        $issues.Add([pscustomobject]@{ File = $configPath; Line = $publisherLogo.Line; Severity = 'error'; Message = "publisher-logo '$($publisherLogo.Value)' must be a PNG or JPEG image." })
+        }
+    elseif ($publisherLogo -and -not [IO.File]::Exists("$bookDir/$($publisherLogo.Value)"))
+        {
+        $issues.Add([pscustomobject]@{ File = $configPath; Line = $publisherLogo.Line; Severity = 'error'; Message = "publisher-logo '$($publisherLogo.Value)' not found in '$bookPath'." })
         }
 
     # maps (paths are relative to the book's folder)
@@ -1127,6 +1168,12 @@ If (($coverImage.Length -gt 0) -and ($buildEpub -ne "false"))
     $coverImageOption = @("--epub-cover-image=$buildDir/$($fileInfo.Name)")
     }
 
+# The ePub title page's publisher logo, which is added to the ePub after it's built
+$publisherLogo = (Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'publisher-logo').Value
+$publisherLogoOption = @()
+If ($publisherLogo)
+    { $publisherLogoOption = @('-V', "publisher-logo-epub=publisher-logo$([IO.Path]::GetExtension($publisherLogo).ToLowerInvariant() -replace '^\.jpeg$', '.jpg')") }
+
 # Which letters and typed documents the book has, so that the colophon only lists their fonts when they're used
 $outlineText = (@(Get-MarkdownFiles "$bookDir/outline") | ForEach-Object { [IO.File]::ReadAllText($_) }) -join "`n"
 $hasLetters = [regex]::IsMatch($outlineText, $letterPattern)
@@ -1632,7 +1679,7 @@ If ($buildEpub -ne "false")
     Invoke-Pandoc --top-level-division=chapter --metadata-file "$buildDir/config-epub.yml" `
            $includeToc --toc-depth=1 `
            --template="$PSScriptRoot/Pandoc/templates/custom-epub.html" `
-           $coverImageOption `
+           $coverImageOption $publisherLogoOption `
            --css="$PSScriptRoot/Pandoc/css/style.css" $blockFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName.epub" `
            "$buildDir/praise.md" "$buildDir/copyright.md" $includeSeriesPageEpub "$buildDir/epigraph.md" "$buildDir/foreword.md" "$buildDir/preface.md" "$buildDir/maps.md" "$buildDir/cast.md" "$buildDir/content-note.md" `
            $epubMdFiles `
@@ -1640,6 +1687,8 @@ If ($buildEpub -ne "false")
            "$buildDir/bio.md" "$buildDir/excerpt.md"
     if ($chapterImage -and [IO.File]::Exists("$outputDir/$bookName.epub"))
         { Remove-EpubTocChapterImage "$outputDir/$bookName.epub" }
+    if ($publisherLogo -and [IO.File]::Exists("$outputDir/$bookName.epub"))
+        { Add-EpubPublisherLogo "$outputDir/$bookName.epub" "$bookDir/$publisherLogo" }
     }
 
 # Amazon (KDP) epub; same as the standard epub, except for the Amazon-specific series page
@@ -1649,7 +1698,7 @@ If ($buildEpub -ne "false" -and $buildAmazonEpub -ne "false")
     Invoke-Pandoc --top-level-division=chapter --metadata-file "$buildDir/config-epub.yml" `
            $includeToc --toc-depth=1 `
            --template="$PSScriptRoot/Pandoc/templates/custom-epub.html" `
-           $coverImageOption `
+           $coverImageOption $publisherLogoOption `
            --css="$PSScriptRoot/Pandoc/css/style.css" $blockFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName-amazon.epub" `
            "$buildDir/praise.md" "$buildDir/copyright.md" $includeSeriesPageAmazonEpub "$buildDir/epigraph.md" "$buildDir/foreword.md" "$buildDir/preface.md" "$buildDir/maps.md" "$buildDir/cast.md" "$buildDir/content-note.md" `
            $epubMdFiles `
@@ -1657,6 +1706,8 @@ If ($buildEpub -ne "false" -and $buildAmazonEpub -ne "false")
            "$buildDir/bio.md" "$buildDir/excerpt.md"
     if ($chapterImage -and [IO.File]::Exists("$outputDir/$bookName-amazon.epub"))
         { Remove-EpubTocChapterImage "$outputDir/$bookName-amazon.epub" }
+    if ($publisherLogo -and [IO.File]::Exists("$outputDir/$bookName-amazon.epub"))
+        { Add-EpubPublisherLogo "$outputDir/$bookName-amazon.epub" "$bookDir/$publisherLogo" }
     }
 
 # Optional epub validation

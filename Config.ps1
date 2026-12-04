@@ -99,6 +99,8 @@ identifier:
 
 # ----- Publishing & Copyright -----
 publisher:
+# publisher-city:
+# publisher-logo: images/logo.png
 # printed-by-header:
 # publisher-address-latex:
 # publisher-address-html:

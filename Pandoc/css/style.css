@@ -108,6 +108,16 @@ table {margin-left: auto; margin-right: auto; margin-top: 10px;}
   text-align: center;
   }
 
+/* Title page: everything centered, with the author set apart from the title,
+   and the publisher logo and name at the bottom */
+.titlepage p { text-align: center; text-indent: 0; }
+.titlepage p.author { margin-top: 3em; font-size: 1.2em; }
+.titlepage p.publisher-logo { margin-top: 4em; }
+.titlepage p.publisher-logo img { height: 3em; width: auto; max-width: 60%; }
+.titlepage p.publisher { font-size: small; font-variant: small-caps; letter-spacing: 0.08em; margin-top: 4em; }
+.titlepage p.publisher-logo + p.publisher { margin-top: 0.3em; }
+.titlepage p.publisher-city { font-size: x-small; margin-top: 0.2em; }
+
 /* Epigraph page, with a large opening quote hanging beside the first line */
 .epigraph { margin: 25% 10% 0 15%; position: relative; }
 .epigraph-mark { position: absolute; left: -0.6em; top: -0.2em; font-size: 4em; line-height: 1; font-style: normal; color: #999; }

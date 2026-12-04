@@ -57,6 +57,7 @@ Refer [here](#your-book-structure) for the recommended file structure for your b
   - [X] `oldwest`
   - [X] `none`
 - [X] Half-title page template (PDF only)
+- [X] Publisher logo and name on the title page
 - [X] Series page template
 - [X] Colophon page template (PDF only, details typesetting information)
 - [X] Author biography page template
@@ -236,7 +237,9 @@ The following can be specified in a book project's "config.yml" file (which shou
 - **copyright-header**: The word before the © on the copyright page (default is "Copyright")
 - **isbn-paperback-header**, **isbn-hardcover-header**, **isbn-epub-header**: The format names after each ISBN on the copyright page (defaults are "paperback", "hardcover", and "ePub")
 
-- **publisher**: Publisher of your book
+- **publisher**: Publisher of your book, also shown at the bottom of the title page
+- **publisher-city**: The publisher's city (or cities) shown under the publisher on the title page (e.g., `New York · London`)
+- **publisher-logo**: Path to your imprint's logo, a PNG or JPEG shown above the publisher at the bottom of the title page (e.g., `images/logo.png`)
 - **printed-by-header**: The text before the publisher in the "Printed by" line on the `commercial` PDF copyright page (default is "Printed by")
 - **publisher-address-latex**: LaTeX-formatted publisher address (used on PDF copyright page)
 - **publisher-address-html**: HTML-formatted publisher address (used on ePub copyright page)
