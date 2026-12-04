@@ -25,6 +25,12 @@ div.letter p:first-child { text-indent: 0; }
 div.letter .letter-signature p { text-align: right; text-indent: 0; }
 div.letter + p { text-indent: 1.5em; }
 
+/* Typed documents: set in from both margins in a typewriter font, with a blank line between paragraphs like a typed page */
+div.typed { margin: 1em 1.5em; font-family: monospace; }
+div.typed p { text-align: left; text-indent: 0; margin-bottom: 1em; }
+div.typed p:last-child { margin-bottom: 0; }
+div.typed + p { text-indent: 1.5em; }
+
 /* Center all of our headings */
 h1, h2, h3, h4, h6 { text-align: center; }
 

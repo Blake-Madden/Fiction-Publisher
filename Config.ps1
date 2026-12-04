@@ -91,6 +91,8 @@ identifier:
 # main-font-bold-italic:
 # letter-font:
 # letter-font-scale: 1.2
+# typed-font: SpecialElite-Regular.ttf
+# typed-font-scale: 1
 
 # ----- Cover -----
 # cover-image: images/cover.jpg
@@ -256,6 +258,7 @@ toc: true
 # colophon-author-font-header:
 # colophon-drop-cap-font-header:
 # colophon-letter-font-header:
+# colophon-typed-font-header:
 
 # ----- Series -----
 # The link is used in the Amazon ePub.

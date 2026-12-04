@@ -27,3 +27,15 @@ Yours in haste,
 :::
 
 Harold read it twice and said nothing at all.
+
+At noon a boy came up the hill with a telegram, his cap pulled low against the wind. Harold read it aloud, slowly, the way he read the *Gazette*.
+
+::: typed
+HAROLD AND MABEL HARBOR HOUSE
+
+SECOND STORM EXPECTED TONIGHT STOP TIDE TO RISE ABOVE SEAWALL STOP MOVE TO HIGH GROUND BEFORE DARK STOP
+
+-- HARBOR MASTER
+:::
+
+Mabel looked past him, at the lamp in the window.

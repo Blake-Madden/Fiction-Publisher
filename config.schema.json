@@ -45,6 +45,8 @@
         "main-font-bold-italic": { "$ref": "#/definitions/text", "description": "Bold italic variant of main-font (a TTF/OTF filename in Pandoc/fonts, or a font name). Needed when main-font is a font file." },
         "letter-font": { "$ref": "#/definitions/text", "description": "Font for letters and notes, such as a handwriting font (a TTF/OTF filename in Pandoc/fonts, or a font name). A font file is embedded in the ePub. Default is the main font." },
         "letter-font-scale": { "$ref": "#/definitions/number", "description": "Size of letter-font, relative to the main text (default is 1.2).", "examples": [1.1, 1.2] },
+        "typed-font": { "$ref": "#/definitions/text", "description": "Typewriter font for typed documents and the noir chapter heading theme (a TTF/OTF filename in Pandoc/fonts, or a font name). A font file is embedded in the ePub. Default is SpecialElite-Regular.ttf." },
+        "typed-font-scale": { "$ref": "#/definitions/number", "description": "Size of typed-font, relative to the main text (default is 1).", "examples": [0.9, 1] },
         "title-font": { "$ref": "#/definitions/text", "description": "Font for the book title on the title and half-title pages (a TTF/OTF filename in Pandoc/fonts, or a font name)." },
         "title-font-pointsize": { "$ref": "#/definitions/number", "description": "Font size of the title in PDF output (default is 50)." },
         "subtitle": { "$ref": "#/definitions/text", "description": "Optional subtitle." },
@@ -252,6 +254,7 @@
         "colophon-author-font-header": { "$ref": "#/definitions/text", "description": "The text before the author font name in the colophon. Default is \"Author name was set in\"." },
         "colophon-drop-cap-font-header": { "$ref": "#/definitions/text", "description": "The text before the drop cap font name in the colophon. Default is \"Drop caps were set in\"." },
         "colophon-letter-font-header": { "$ref": "#/definitions/text", "description": "The text before the letter font name in the colophon. Default is \"Letters were set in\"." },
+        "colophon-typed-font-header": { "$ref": "#/definitions/text", "description": "The text before the typed font name in the colophon. Default is \"Typed documents were set in\"." },
         "colophon": { "$ref": "#/definitions/switch", "description": "Whether to include a colophon page (typesetting information) in the print output." },
 
         "author-bio": { "$ref": "#/definitions/text", "description": "Author biography." },

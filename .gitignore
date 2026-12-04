@@ -8,10 +8,12 @@ Example/Fiction-Publisher-Output/
 Example/.vscode/
 Pandoc/fonts/*
 !Pandoc/fonts/CedarvilleCursive-Regular.ttf
+!Pandoc/fonts/SpecialElite-Regular.ttf
 !Pandoc/fonts/Cochineal-*.otf
 !Pandoc/fonts/Orbitron-*.ttf
 !Pandoc/fonts/ChunkFive-*.ttf
 !Pandoc/fonts/*-OFL.txt
+!Pandoc/fonts/*-LICENSE.txt
 !Pandoc/fonts/texgyrechorus-*.otf
 !Pandoc/fonts/miama.otf
 !Pandoc/fonts/TeX Gyre README.txt

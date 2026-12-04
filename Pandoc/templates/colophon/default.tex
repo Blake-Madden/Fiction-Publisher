@@ -31,10 +31,16 @@ $if(author-font)$
   $if(colophon-author-font-header)$$colophon-author-font-header$$else$Author name was set in$endif$ {\authorfont \authorfontname}. \par
 \fi
 $endif$
+$-- letters and typed documents are only listed if the book has them (has-letters and has-typed are set by the build)
+$if(has-letters)$
 $if(letter-font)$
 \StrDel{$letter-font$}{.ttf}[\letterfontname]%
 \StrDel{\letterfontname}{.otf}[\letterfontname]%
 $if(colophon-letter-font-header)$$colophon-letter-font-header$$else$Letters were set in$endif$ {\letterfont \letterfontname}. \par
+$endif$
+$endif$
+$if(has-typed)$
+$if(colophon-typed-font-header)$$colophon-typed-font-header$$else$Typed documents were set in$endif$ {\typedfont \typedfontname}. \par
 $endif$
 \def\colophondropcapheader{$if(colophon-drop-cap-font-header)$$colophon-drop-cap-font-header$$else$Drop caps were set in$endif$}
 \ifx\$drop-cap-style$\romance

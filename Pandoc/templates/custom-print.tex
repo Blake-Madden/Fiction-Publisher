@@ -577,6 +577,18 @@ $endif$
 \newcommand{\fplettersignature}{\par\leftskip=0pt plus 1fil\relax\rightskip=1.5em\relax\parfillskip=0pt\relax\parindent=0pt\relax}
 \newcommand{\fpletterend}{\par\endgroup\addvspace{\baselineskip}}
 
+%% Typed documents, such as telegrams and reports, from "::: typed" blocks: set in from both margins in a typewriter font,
+%% with no paragraph indents and a blank line between paragraphs, like a typed page.
+%% The space above comes from the first paragraph's \parskip.
+\def\typedfontfile{$if(typed-font)$$typed-font$$else$SpecialElite-Regular.ttf$endif$}
+\edef\typedfontcommand{\noexpand\newfontfamily\noexpand\typedfont{\typedfontfile}[Scale=$if(typed-font-scale)$$typed-font-scale$$else$1$endif$, ItalicFont=\typedfontfile, BoldFont=\typedfontfile, BoldItalicFont=\typedfontfile]}
+\typedfontcommand
+\StrDel{\typedfontfile}{.ttf}[\typedfontname]
+\StrDel{\typedfontname}{.otf}[\typedfontname]
+\newcommand{\fptypedstart}{\par\begingroup\typedfont
+  \leftskip=1.5em\rightskip=1.5em plus 4em\relax\parfillskip=0pt plus 1fil\relax\parindent=0pt\relax\parskip=\baselineskip\relax}
+\newcommand{\fptypedend}{\par\endgroup\addvspace{\baselineskip}}
+
 %% Artwork above each chapter heading in the main matter.
 %% It is drawn in the space above the heading, so it works with every chapter heading theme (but not fncychap).
 $if(chapter-image)$

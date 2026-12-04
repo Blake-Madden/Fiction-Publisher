@@ -2,13 +2,14 @@
 %% This part says to style the titles for "chapters"
 % \titleformat{\chapter}[display]
 
-% just used in colophon
-\let\chapterheaderfont\primaryfont
-\let\chapterheaderfontname\primaryfontname
+%% Uses the typewriter font of typed documents (typed-font, which is Special Elite by default).
+%% These are macros because the typed font is set up after this file is read.
+\def\chapterheaderfont{\typedfont}
+\def\chapterheaderfontname{\typedfontname}
 
 %% "Noir": typewriter/manuscript look -- monospaced, centered, plain
 \titleformat{\chapter}[display]
-  {\ttfamily\filcenter}%
+  {\chapterheaderfont\filcenter}%
   {\Large \withchaptername{\MakeUppercase{\chaptertitlename}\ }\CHAPTERNUMBER}%
   {4mm}%
   {\huge}

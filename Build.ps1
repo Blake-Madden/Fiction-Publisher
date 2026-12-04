@@ -285,8 +285,10 @@ function Split-ChapterTop
 
 # A letter or note: a "::: letter" block anywhere in a scene. Group 1 is its text.
 $letterPattern = '(?m)^:::+[ \t]*\{?[ \t]*\.?letter[ \t]*\}?[ \t]*\r?\n([\s\S]*?)\r?\n:::+[ \t]*$'
+# A typed document, such as a telegram or report: a "::: typed" block anywhere in a scene. Group 1 is its text.
+$typedPattern = $letterPattern.Replace('letter', 'typed')
 
-# Splits a letter into its paragraphs and signature.
+# Splits a letter or typed document into its paragraphs and signature.
 # Like an epigraph's source, its last paragraph is the signature if it starts with a dash (which is removed).
 function Split-Letter
     {
@@ -1095,21 +1097,44 @@ If (($coverImage.Length -gt 0) -and ($buildEpub -ne "false"))
     $coverImageOption = @("--epub-cover-image=$buildDir/$($fileInfo.Name)")
     }
 
-# The ePub's letters use letter-font, which is embedded if it's a file in the fonts folder.
+# Which letters and typed documents the book has, so that the colophon only lists their fonts when they're used
+$outlineText = (@(Get-MarkdownFiles "$bookDir/outline") | ForEach-Object { [IO.File]::ReadAllText($_) }) -join "`n"
+$hasLetters = [regex]::IsMatch($outlineText, $letterPattern)
+$hasTyped = [regex]::IsMatch($outlineText, $typedPattern)
+$blockVariables = @()
+if ($hasLetters)
+    { $blockVariables += @('-V', 'has-letters=true') }
+if ($hasTyped)
+    { $blockVariables += @('-V', 'has-typed=true') }
+
+# The ePub's letters and typed documents use letter-font and typed-font (Special Elite by default),
+# which are embedded if they're files in the fonts folder and the book has blocks that use them.
 # Pandoc puts embedded fonts in the ePub's "fonts" folder, next to its "styles" folder.
-$letterFont = (Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'letter-font').Value
-$letterFontOptions = @()
-If ($letterFont -and ($buildEpub -ne "false"))
+$blockFontOptions = @()
+$blockFontCss = @()
+If ($buildEpub -ne "false")
     {
-    $letterFontScale = (Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'letter-font-scale').Value
-    $letterFontCss = "div.letter { font-family: 'Letter Font', '$([IO.Path]::GetFileNameWithoutExtension($letterFont))', cursive; font-size: $(If ($letterFontScale) { $letterFontScale } Else { '1.2' })em; }"
-    if ([IO.File]::Exists("$PSScriptRoot/Pandoc/fonts/$letterFont"))
+    foreach ($block in @([pscustomobject]@{ Name = 'letter'; Used = $hasLetters; Default = ''; Family = 'Letter Font'; Generic = 'cursive'; Scale = '1.2' },
+                         [pscustomobject]@{ Name = 'typed'; Used = $hasTyped; Default = 'SpecialElite-Regular.ttf'; Family = 'Typed Font'; Generic = 'monospace'; Scale = '1' }))
         {
-        $letterFontCss = "@font-face { font-family: 'Letter Font'; src: url('../fonts/$letterFont'); }`n$letterFontCss"
-        $letterFontOptions += "--epub-embed-font=$PSScriptRoot/Pandoc/fonts/$letterFont"
+        $blockFont = (Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") "$($block.Name)-font").Value
+        if (-not $blockFont)
+            { $blockFont = $block.Default }
+        if (-not $blockFont -or -not $block.Used)
+            { continue }
+        $blockFontScale = (Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") "$($block.Name)-font-scale").Value
+        if ([IO.File]::Exists("$PSScriptRoot/Pandoc/fonts/$blockFont"))
+            {
+            $blockFontCss += "@font-face { font-family: '$($block.Family)'; src: url('../fonts/$blockFont'); }"
+            $blockFontOptions += "--epub-embed-font=$PSScriptRoot/Pandoc/fonts/$blockFont"
+            }
+        $blockFontCss += "div.$($block.Name) { font-family: '$($block.Family)', '$([IO.Path]::GetFileNameWithoutExtension($blockFont))', $($block.Generic); font-size: $(If ($blockFontScale) { $blockFontScale } Else { $block.Scale })em; }"
         }
-    [IO.File]::WriteAllText("$buildDir/letter-font.css", $letterFontCss)
-    $letterFontOptions += "--css=$buildDir/letter-font.css"
+    if ($blockFontCss.Count)
+        {
+        [IO.File]::WriteAllText("$buildDir/block-fonts.css", ($blockFontCss -join "`n"))
+        $blockFontOptions += "--css=$buildDir/block-fonts.css"
+        }
     }
 
 # The "dummy.txt" is just a blank input file required by pandoc when we build our template subfiles
@@ -1198,7 +1223,7 @@ Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.ym
 
 # Create the latex colophon page
 # ePub doesn't use typesetting, so not built for those
-Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.yml" -o "$buildDir/colophon.tex" -t latex `
+Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.yml" $blockVariables -o "$buildDir/colophon.tex" -t latex `
        --template="$PSScriptRoot/Pandoc/templates/colophon/default.tex" "$buildDir/dummy.txt"
 
 # Create the latex chapter heading file to insert into the print documents.
@@ -1335,6 +1360,13 @@ If ($buildPrint -ne "false")
             ($parts + '\fpletterend') -join "`n`n"
             })
 
+        # typed documents: like a typed page, the signature stays at the left margin
+        $content = [regex]::Replace($content, $typedPattern, {
+            param($match)
+            $typed = Split-Letter $match.Groups[1].Value
+            ((@('\fptypedstart') + $typed.Paragraphs + @($typed.Signature | Where-Object { $_ })) + '\fptypedend') -join "`n`n"
+            })
+
         # CriticMarkup
         # (deleted text can contain dashes, so match up to the first closing "--}")
         $content = $content -replace '({--)([\s\S]*?)(--})', '\st{$2}' # deletion
@@ -1438,6 +1470,13 @@ If ($buildEpub -ne "false")
             ($parts + '::::') -join "`n`n"
             })
 
+        # typed documents: the signature is an ordinary paragraph, without its dash
+        $content = [regex]::Replace($content, $typedPattern, {
+            param($match)
+            $typed = Split-Letter $match.Groups[1].Value
+            ((@('::: typed') + $typed.Paragraphs + @($typed.Signature | Where-Object { $_ })) + ':::') -join "`n`n"
+            })
+
         # replace *** with scene separator (e.g., flourishes)
         $sceneSeparator = Get-Content -LiteralPath "$bookDir/config.yml" | Select-String -Pattern '^scene-separator-html:[ ]*(.*)' | % {($_.matches.groups[1].Value) }
         if ($sceneSeparator.Length -gt 0)
@@ -1506,7 +1545,7 @@ If ($buildEpub -ne "false")
            $includeToc --toc-depth=1 `
            --template="$PSScriptRoot/Pandoc/templates/custom-epub.html" `
            $coverImageOption `
-           --css="$PSScriptRoot/Pandoc/css/style.css" $letterFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName.epub" `
+           --css="$PSScriptRoot/Pandoc/css/style.css" $blockFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName.epub" `
            "$buildDir/praise.md" "$buildDir/copyright.md" $includeSeriesPageEpub "$buildDir/epigraph.md" "$buildDir/foreword.md" "$buildDir/preface.md" "$buildDir/maps.md" "$buildDir/cast.md" "$buildDir/content-note.md" `
            $epubMdFiles `
            "$buildDir/glossary.md" "$buildDir/call-to-action.md" "$buildDir/afterword.md" "$buildDir/acknowledgments.md" "$buildDir/reading-group-guide.md" `
@@ -1523,7 +1562,7 @@ If ($buildEpub -ne "false" -and $buildAmazonEpub -ne "false")
            $includeToc --toc-depth=1 `
            --template="$PSScriptRoot/Pandoc/templates/custom-epub.html" `
            $coverImageOption `
-           --css="$PSScriptRoot/Pandoc/css/style.css" $letterFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName-amazon.epub" `
+           --css="$PSScriptRoot/Pandoc/css/style.css" $blockFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName-amazon.epub" `
            "$buildDir/praise.md" "$buildDir/copyright.md" $includeSeriesPageAmazonEpub "$buildDir/epigraph.md" "$buildDir/foreword.md" "$buildDir/preface.md" "$buildDir/maps.md" "$buildDir/cast.md" "$buildDir/content-note.md" `
            $epubMdFiles `
            "$buildDir/glossary.md" "$buildDir/amazon-call-to-action.md" "$buildDir/afterword.md" "$buildDir/acknowledgments.md" "$buildDir/reading-group-guide.md" `

@@ -67,6 +67,7 @@ Refer [here](#your-book-structure) for the recommended file structure for your b
 - [X] Chapter subtitles and epigraphs
 - [X] Centered and right-aligned text
 - [X] Letters and notes, with an optional handwriting font
+- [X] Typed documents such as telegrams and reports, with an optional typewriter font
 - [X] Afterword, acknowledgments, reading group guide, and excerpt page templates
 - [X] Running headers showing the author, title, chapter, or series (PDF only)
 - [X] Customizable fonts for the main text, author name, and title
@@ -191,6 +192,8 @@ The following can be specified in a book project's "config.yml" file (which shou
   These are needed when **main-font** is a font file; an installed font name will find its variants automatically
 - **letter-font**: The font for letters and notes, such as `CedarvilleCursive-Regular.ttf` (can be a TTF/OTF filename in the "Pandoc/fonts" folder or font name). A font file is also embedded in the ePub. Default is the main font
 - **letter-font-scale**: The size of **letter-font**, relative to the main text. Handwriting fonts usually look small at the same size. Default is `1.2`
+- **typed-font**: The typewriter font for typed documents and the `noir` chapter heading theme (can be a TTF/OTF filename in the "Pandoc/fonts" folder or font name). A font file is also embedded in the ePub. Default is `SpecialElite-Regular.ttf`
+- **typed-font-scale**: The size of **typed-font**, relative to the main text. Default is `1`
 - **title-font**: The font for the book title on the title and half-title pages (can be a TTF/OTF filename in the "Pandoc/fonts" folder or font name)
 - **title-font-pointsize**: Font size of title in PDF output (default is 50)
 - **subtitle**: Optional subtitle
@@ -359,7 +362,7 @@ cast:
 
 - **colophon**: Whether to include a colophon page (detailing typesetting information) in the print output
 - **colophon-created-with**: The colophon's first sentence (default is "This book was created using LaTeX.")
-- **colophon-main-font-header**, **colophon-title-font-header**, **colophon-chapter-font-header**, **colophon-author-font-header**, **colophon-drop-cap-font-header**, **colophon-letter-font-header**: The text before each font name in the colophon (defaults are "The main font was set in", "Title was set in", "Chapter headings were set in", "Author name was set in", "Drop caps were set in", and "Letters were set in")
+- **colophon-main-font-header**, **colophon-title-font-header**, **colophon-chapter-font-header**, **colophon-author-font-header**, **colophon-drop-cap-font-header**, **colophon-letter-font-header**, **colophon-typed-font-header**: The text before each font name in the colophon (defaults are "The main font was set in", "Title was set in", "Chapter headings were set in", "Author name was set in", "Drop caps were set in", "Letters were set in", and "Typed documents were set in")
 
 ### Backmatter
 These pages follow the story in this order. A page is left out if its value isn't set.
@@ -565,6 +568,9 @@ The following fonts are included, licensed under the [SIL Open Font License](htt
 - [Miama Nueva](https://ctan.org/pkg/miama): used by the `romance-cursive` chapter heading style
 - [Cedarville Cursive](https://fonts.google.com/specimen/Cedarville+Cursive): a handwriting font for **letter-font**
 
+The following font is included, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (see `SpecialElite-Regular-LICENSE.txt`):
+- [Special Elite](https://fonts.google.com/specimen/Special+Elite): the default **typed-font**, used by typed documents and the `noir` chapter heading style
+
 The following font is included, licensed under the [GUST Font License](http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt):
 - [TeX Gyre Chorus](http://www.gust.org.pl/projects/e-foundry/tex-gyre): used by the `romance` drop cap style and `fantasy` chapter heading style
 
@@ -627,6 +633,17 @@ A book folder should have the following:
   Yours in haste,
 
   — A friend from the harbor
+  :::
+  ```
+- A typed document, such as a telegram or report, goes in a `::: typed` block, which uses **typed-font**.
+  Like a typed page, its paragraphs aren't indented and have a blank line between them.
+  Its signature works like a letter's, but stays at the left margin.
+
+  ```
+  ::: typed
+  SECOND STORM EXPECTED TONIGHT STOP MOVE TO HIGH GROUND BEFORE DARK STOP
+
+  -- HARBOR MASTER
   :::
   ```
 
