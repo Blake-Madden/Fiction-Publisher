@@ -3,4 +3,16 @@ $if(author-bio)$
 \label{about-the-author}
 
 $author-bio$
+$if(author-link-list)$
+
+% the author's website and social media: each site's icon, then its label and address
+\par\vspace{2\baselineskip}
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{0.6em}}l@{\hspace{1em}}l@{}}
+$for(author-link-list)$
+\faIcon{$author-link-list.icon$} & {\scshape\MakeTextLowercase{$author-link-list.label$}} & {\footnotesize $author-link-list.address$}$sep$ \\
+$endfor$
+\end{tabular}
+\end{center}
+$endif$
 $endif$

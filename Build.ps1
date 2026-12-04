@@ -275,6 +275,82 @@ function Get-ConfigMaps
         }
     }
 
+# Returns the entries (label and link) in config.yml's author-links list
+function Get-ConfigAuthorLinks
+    {
+    param([string[]]$Lines)
+    $start = [array]::FindIndex([string[]]$Lines, [Predicate[string]] { param($line) $line -match '^author-links:' })
+    if ($start -lt 0)
+        { return }
+    $entry = $null
+    for ($i = $start + 1; $i -lt $Lines.Count; $i++)
+        {
+        # the list ends at the next top-level key
+        if ($Lines[$i] -match '^\S')
+            { break }
+        if ($Lines[$i] -match '^\s+(-\s+)?(label|link):[ ]*(.*?)[ ]*$')
+            {
+            if ($Matches[1] -or -not $entry)
+                {
+                if ($entry)
+                    { $entry }
+                $entry = [pscustomobject]@{ Label = ''; Link = '' }
+                }
+            $value = $Matches[3] -replace '^["'']|["'']$', ''
+            if ($Matches[2] -eq 'label')
+                { $entry.Label = $value }
+            else
+                { $entry.Link = $value }
+            }
+        }
+    if ($entry)
+        { $entry }
+    }
+
+# Returns the links under the author biography: the website first, then the author-links list.
+# Each also has its address without "https://" and "www." and the Font Awesome icon that print shows beside it.
+function Get-BioLinks
+    {
+    param([string[]]$Lines)
+    if (-not (Get-ConfigValue $Lines 'author-bio'))
+        { return }
+    $links = @()
+    $website = (Get-ConfigValue $Lines 'website').Value
+    if ($website)
+        {
+        $websiteHeader = (Get-ConfigValue $Lines 'website-header').Value
+        $links += [pscustomobject]@{ Label = $(If ($websiteHeader) { $websiteHeader } Else { 'Website' }); Link = $website; Icon = 'globe' }
+        }
+    foreach ($authorLink in @(Get-ConfigAuthorLinks $Lines))
+        {
+        if ($authorLink.Label -and $authorLink.Link -and $authorLink.Link -ne $website)
+            { $links += [pscustomobject]@{ Label = $authorLink.Label; Link = $authorLink.Link; Icon = '' } }
+        }
+    # the icon comes from the link's site, or else a plain link icon
+    $siteIcons = [ordered]@{
+        'instagram\.com' = 'instagram'; 'facebook\.com' = 'facebook'; 'tiktok\.com' = 'tiktok'; 'youtube\.com|youtu\.be' = 'youtube'
+        'goodreads\.com' = 'goodreads'; 'bsky\.app|bsky\.social' = 'bluesky'; 'threads\.(net|com)' = 'threads'; '(^|[/.])(x|twitter)\.com' = 'x-twitter'
+        'mastodon' = 'mastodon'; 'pinterest\.com' = 'pinterest'; 'patreon\.com' = 'patreon'; 'amazon\.' = 'amazon'
+        'linkedin\.com' = 'linkedin'; 'tumblr\.com' = 'tumblr'; 'reddit\.com' = 'reddit'; 'discord\.(gg|com)' = 'discord'
+        'twitch\.tv' = 'twitch'; '^mailto:|substack\.com' = 'envelope' }
+    foreach ($link in $links)
+        {
+        if (-not $link.Icon)
+            {
+            $link.Icon = 'link'
+            foreach ($site in $siteIcons.Keys)
+                {
+                if ($link.Link -match $site)
+                    { $link.Icon = $siteIcons[$site]; break }
+                }
+            }
+        $link | Add-Member Address ($link.Link -replace '^mailto:|^(https?://)?(www\.)?', '' -replace '/$', '')
+        if ($link.Link -notmatch '^[a-z]+:')
+            { $link.Link = "https://$($link.Link)" }
+        $link
+        }
+    }
+
 # A full-page illustration in a scene file: an image on a line by itself, marked with {.full-page}
 # (group 1 is the image's description and group 2 is its path)
 $fullPagePattern = '(?m)^[ \t]*!\[([^\]\r\n]*)\]\(([^)\s]+)\)\{[ \t]*\.full-page[ \t]*\}[ \t]*(?=\r?$)'
@@ -1394,13 +1470,26 @@ $chapterHeading = If ($chapterHeading.Length -gt 0) { $chapterHeading } Else { "
 Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.yml" -o "$buildDir/chapter-heading.tex" -t latex `
        --template="$PSScriptRoot/Pandoc/templates/chapter-heading/$chapterHeading.tex" "$buildDir/dummy.txt"
 
+# The links under the author biography, passed to its templates as author-link-list
+$bioLinks = @(Get-BioLinks $configLines)
+$bioLinksOption = @()
+if ($bioLinks.Count)
+    {
+    # single-quoted YAML, where a quote is written twice
+    $quote = { param($text) "'" + ($text -replace "'", "''") + "'" }
+    $bioLinksYaml = @('author-link-list:') + @($bioLinks | ForEach-Object {
+        "    - label: $(& $quote $_.Label)`n      link: $(& $quote $_.Link)`n      address: $(& $quote $_.Address)`n      icon: $(& $quote $_.Icon)" })
+    [IO.File]::WriteAllText("$buildDir/bio-links.yml", ($bioLinksYaml -join "`n"))
+    $bioLinksOption = @('--metadata-file', "$buildDir/bio-links.yml")
+    }
+
 # Create the author biography file to insert into the print
 # TODO: need to be able to exclude this from hardcover editions via metadata because there they go on the dustjacket
-Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.yml" -o "$buildDir/bio.tex" -t latex `
+Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.yml" $bioLinksOption -o "$buildDir/bio.tex" -t latex `
        --template="$PSScriptRoot/Pandoc/templates/biography/bio.tex" "$buildDir/dummy.txt"
 
 # Create the author biography file to insert into the epub documents
-Invoke-Pandoc --metadata-file "$buildDir/config-epub.yml" -o "$buildDir/bio.md" `
+Invoke-Pandoc --metadata-file "$buildDir/config-epub.yml" $bioLinksOption -o "$buildDir/bio.md" `
        --template="$PSScriptRoot/Pandoc/templates/biography/bio.md" `
        "$buildDir/dummy.txt"
 
@@ -1814,7 +1903,8 @@ If ($buildPrint -ne "false")
         { $engineOptions = @('--pdf-engine-opt=-output-driver=xdvipdfmx -V 3 -z 0') }
     # maps and full-page illustrations share the template's page image code
     if (@(Get-ConfigMaps $configLines).Count -or @(Get-FullPageImages "$bookDir/outline").Count)
-        { $engineOptions += @('-V', 'page-images=true') }    Invoke-Pandoc --top-level-division=chapter --template="$PSScriptRoot/Pandoc/templates/custom-print.tex" --pdf-engine=$pdfEngine $engineOptions `
+        { $engineOptions += @('-V', 'page-images=true') }
+    Invoke-Pandoc --top-level-division=chapter --template="$PSScriptRoot/Pandoc/templates/custom-print.tex" --pdf-engine=$pdfEngine $engineOptions `
            --metadata-file "$buildDir/config-print.yml" $quoteVariables `
            -f markdown+smart $mdFiles -o "$outputDir/$bookName-print.pdf"
 

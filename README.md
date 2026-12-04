@@ -60,7 +60,7 @@ Refer [here](#your-book-structure) for the recommended file structure for your b
 - [X] Publisher logo and name on the title page
 - [X] Series page template
 - [X] Colophon page template (PDF only, details typesetting information)
-- [X] Author biography page template
+- [X] Author biography page template, with your website and social media links
 - [X] Praise page template
 - [X] Foreword and preface page templates
 - [X] Map pages, including two-page spreads
@@ -387,6 +387,10 @@ Values are Markdown, so use a YAML block (`|`) for multiple paragraphs.
 - **reading-group-intro**: Introduction shown above the questions
 - **author-bio**: Author biography
 - **author-bio-title**: The author biography's heading (default is `About the Author`)
+- **author-links**: Your social media and other links, shown under the author biography after your **website**.
+  Each has a **label** and a **link**.
+  They're links in the ePub, and web addresses in print.
+- **website-header**: The label of your website under the author biography (default is `Website`)
 - **excerpt**: Opening of your next book, which starts with a drop cap
 - **excerpt-title**: Title of the book that the excerpt is from
 - **excerpt-note**: Line shown under the excerpt's title (e.g., `Coming Soon`)

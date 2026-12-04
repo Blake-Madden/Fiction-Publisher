@@ -236,6 +236,10 @@ toc: true
 #       link-amazon:
 # author-bio: |
 # author-bio-title: About the Author
+# author-links:
+#     - label:
+#       link:
+# website-header: Website
 # afterword: |
 # afterword-title: Afterword
 # afterword-flourish: none

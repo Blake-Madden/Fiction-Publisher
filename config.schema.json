@@ -303,6 +303,20 @@
                 "additionalProperties": false
             }
         },
+        "author-links": {
+            "type": ["array", "null"],
+            "description": "The author's social media and other links, shown under the author biography after the website. Links in the ePub, and web addresses in print.",
+            "items": {
+                "type": "object",
+                "required": ["label", "link"],
+                "properties": {
+                    "label": { "$ref": "#/definitions/text", "description": "The link's name (e.g., Instagram)." },
+                    "link": { "$ref": "#/definitions/text", "description": "The web address (e.g., https://instagram.com/anauthor)." }
+                },
+                "additionalProperties": false
+            }
+        },
+        "website-header": { "$ref": "#/definitions/text", "description": "The label of the author's website under the author biography. Default is Website." },
         "afterword": { "$ref": "#/definitions/text", "description": "Afterword text (Markdown)." },
         "afterword-title": { "$ref": "#/definitions/text", "description": "The afterword's heading (e.g., Nachwort). Default is Afterword." },
         "acknowledgments": { "$ref": "#/definitions/text", "description": "Acknowledgments text (Markdown)." },

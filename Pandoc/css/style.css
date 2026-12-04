@@ -155,6 +155,10 @@ h1.content-note { font-variant: small-caps; letter-spacing: 0.1em; font-size: 1.
 .glossary-term { font-weight: bold; font-variant: small-caps; letter-spacing: 0.05em; }
 .glossary-pronunciation { font-style: italic; }
 
+/* The author's website and social media, in a row under the author biography */
+p.author-links { text-align: center; text-indent: 0; margin-top: 1.5em; }
+p.author-links a { text-decoration: none; }
+
 /* Reader call to action page, with each link shown as a button */
 .cta-text p { text-align: center; text-indent: 0; margin: 0 5% 0.5em 5%; }
 p.cta-link { text-align: center; text-indent: 0; margin: 1.5em 0 0 0; }

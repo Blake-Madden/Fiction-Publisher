@@ -7,5 +7,9 @@ $if(author-bio)$
 
 <div style="text-indent: 0;">$author-bio$</div>
 
+$if(author-link-list)$
+<p class="author-links">$for(author-link-list)$<a href="$author-link-list.link$">$author-link-list.label$</a>$sep$ · $endfor$</p>
+
+$endif$
 </div>
 $endif$
