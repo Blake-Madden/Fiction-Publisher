@@ -105,6 +105,8 @@ publisher:
 # publisher-address-latex:
 # publisher-address-html:
 # copyright-page: creative-commons
+# moral-rights: false
+# moral-rights-statement:
 # all-rights-reserved:
 # request-permissions:
 # stripped-book-notice:

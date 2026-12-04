@@ -12,6 +12,7 @@
 % Write the CC logo, year, and author
     $if(copyright-header)$$copyright-header$$else$Copyright$endif$ \ccLogo\ \makeatletter \@date \ \@author \makeatother \par
     $if(some-rights-reserved)$$some-rights-reserved$$else$Some rights reserved.$endif$ \par
+    $if(moral-rights)$$if(moral-rights-statement)$$moral-rights-statement$$else$The moral right of the author has been asserted.$endif$ \par$endif$
     
 % Add a vertical space
     \vspace{0.4cm}

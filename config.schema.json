@@ -145,6 +145,8 @@
         "printed-by-header": { "$ref": "#/definitions/text", "description": "The text before the publisher in the \"Printed by\" line on the commercial PDF copyright page. Default is \"Printed by\"." },
         "publisher-address-latex": { "$ref": "#/definitions/text", "description": "LaTeX-formatted publisher address (PDF copyright page)." },
         "publisher-address-html": { "$ref": "#/definitions/text", "description": "HTML-formatted publisher address (ePub copyright page)." },
+        "moral-rights": { "$ref": "#/definitions/switch", "description": "true to add \"The moral right of the author has been asserted.\" to the copyright page. Default is false." },
+        "moral-rights-statement": { "$ref": "#/definitions/text", "description": "The moral rights sentence on the copyright page. Default is \"The moral right of the author has been asserted.\"." },
         "all-rights-reserved": { "$ref": "#/definitions/text", "description": "The \"All rights reserved...\" statement on the commercial copyright page that can be customized." },
         "request-permissions": { "$ref": "#/definitions/text", "description": "The text before the author's e-mail on the commercial copyright page. Default is \"To request permissions, contact the author at\"." },
         "stripped-book-notice": { "$ref": "#/definitions/text", "description": "The boxed \"If you purchased this book without a cover...\" notice on the commercial PDF copyright page that can be customized." },

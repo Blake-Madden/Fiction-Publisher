@@ -3,6 +3,9 @@
 <div style="font-size: small; font-family: sans-serif;">
 
 <p style="text-indent: 0;">$if(copyright-header)$$copyright-header$$else$Copyright$endif$ &copy;$year$ $for(author)$$author$$endfor$</p><br />
+$if(moral-rights)$
+<p style="text-indent: 0;">$if(moral-rights-statement)$$moral-rights-statement$$else$The moral right of the author has been asserted.$endif$</p><br />
+$endif$
 $if(all-rights-reserved)$
 <p style="text-indent: 0;">$all-rights-reserved$</p><br />
 $else$

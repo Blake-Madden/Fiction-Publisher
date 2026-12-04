@@ -6,6 +6,9 @@
 
 <p class="center" style="text-indent: 0;">$if(copyright-header)$$copyright-header$$else$Copyright$endif$ &copy;$year$ $for(author)$$author$$endfor$</p>
 <p class="center" style="text-indent: 0;">$if(some-rights-reserved)$$some-rights-reserved$$else$Some rights reserved.$endif$</p><br />
+$if(moral-rights)$
+<p class="center" style="text-indent: 0;">$if(moral-rights-statement)$$moral-rights-statement$$else$The moral right of the author has been asserted.$endif$</p><br />
+$endif$
 
 $if(publisher)$
 <p class="center" style="text-indent: 0;">$if(published-by-header)$$published-by-header$$else$Published by$endif$</p>
