@@ -68,6 +68,7 @@ Refer [here](#your-book-structure) for the recommended file structure for your b
 - [X] Centered and right-aligned text
 - [X] Letters and notes, with an optional handwriting font
 - [X] Typed documents such as telegrams and reports, with an optional typewriter font
+- [X] Text messages, shown as bubbles
 - [X] Afterword, acknowledgments, reading group guide, and excerpt page templates
 - [X] Running headers showing the author, title, chapter, or series (PDF only)
 - [X] Customizable fonts for the main text, author name, and title
@@ -644,6 +645,19 @@ A book folder should have the following:
   SECOND STORM EXPECTED TONIGHT STOP MOVE TO HIGH GROUND BEFORE DARK STOP
 
   -- HARBOR MASTER
+  :::
+  ```
+- Text messages go in a `::: texts` block, with each message on its own line as `Name: message`.
+  The first sender is the phone's owner, whose messages are on the right.
+- (To change the owner, use `::: {.texts me="Harold"}`.)
+  A line without a name, such as a time, is centered between the messages.
+- Note that Emoji can't be shown in the print book, and a warning will be issued if any are detected.
+
+  ```
+  ::: texts
+  *11:42 PM*
+  Mabel: Did you hear that?
+  Harold: Go back to sleep.
   :::
   ```
 

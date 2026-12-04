@@ -303,6 +303,36 @@ function Split-Letter
     return [pscustomobject]@{ Paragraphs = $paragraphs; Signature = $signature }
     }
 
+# A text message conversation: a "::: texts" block, or "::: {.texts me="Name"}" to say whose phone it is.
+# Group 1 is its attributes and group 2 is its text.
+$textsPattern = '(?m)^:::+[ \t]*(?:\{[ \t]*\.texts([^}\r\n]*)\}|\.?texts)[ \t]*\r?\n([\s\S]*?)\r?\n:::+[ \t]*$'
+
+# Splits a text message conversation into its messages and notes (such as times).
+# Each "Name: message" line is a message, and the phone's owner (me="Name", or else the first sender) is on the right.
+# Any other line is a note, centered between the messages.
+function Split-Texts
+    {
+    param([string]$Attributes, [string]$Text)
+    $owner = If ($Attributes -match 'me\s*=\s*"([^"]*)"') { $Matches[1].Trim() } Else { '' }
+    $lastName = ''
+    foreach ($line in ($Text -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ }))
+        {
+        if ($line -match '^([^:*_\[\]]{1,40}?):\s+(.+)$')
+            {
+            $name = $Matches[1].Trim()
+            if (-not $owner)
+                { $owner = $name }
+            [pscustomobject]@{ Name = $name; Text = $Matches[2]; Side = $(If ($name -eq $owner) { 'r' } Else { 'l' }); NewSender = ($name -ne $lastName) }
+            $lastName = $name
+            }
+        else
+            {
+            [pscustomobject]@{ Name = ''; Text = $line; Side = ''; NewSender = $false }
+            $lastName = ''
+            }
+        }
+    }
+
 # Returns the full-page illustrations (their file, line number, and image path) in the markdown files under a folder
 function Get-FullPageImages
     {
@@ -1107,6 +1137,17 @@ if ($hasLetters)
 if ($hasTyped)
     { $blockVariables += @('-V', 'has-typed=true') }
 
+# Text messages are set in the book's fonts, which have no emoji
+foreach ($file in Get-MarkdownFiles "$bookDir/outline")
+    {
+    $fileText = [IO.File]::ReadAllText($file)
+    foreach ($match in [regex]::Matches($fileText, $textsPattern))
+        {
+        if ($match.Value -match '[\uD800-\uDBFF][\uDC00-\uDFFF]|[☀-➿]')
+            { Write-Problem -File ($file -replace '\\', '/') -Line $fileText.Substring(0, $match.Index).Split("`n").Count -Message "These text messages have an emoji, which can't be shown in the print book." }
+        }
+    }
+
 # The ePub's letters and typed documents use letter-font and typed-font (Special Elite by default),
 # which are embedded if they're files in the fonts folder and the book has blocks that use them.
 # Pandoc puts embedded fonts in the ePub's "fonts" folder, next to its "styles" folder.
@@ -1367,6 +1408,34 @@ If ($buildPrint -ne "false")
             ((@('\fptypedstart') + $typed.Paragraphs + @($typed.Signature | Where-Object { $_ })) + '\fptypedend') -join "`n`n"
             })
 
+        # text messages: each message is a bubble, with the sender's name above it when the sender changes.
+        # Like widows and orphans, a page can't break before the second message or after the second-to-last one.
+        $content = [regex]::Replace($content, $textsPattern, {
+            param($match)
+            $items = @(Split-Texts $match.Groups[1].Value $match.Groups[2].Value)
+            $messageCount = @($items | Where-Object { $_.Side }).Count
+            $parts = @('\fpchatstart')
+            $messagesBefore = 0
+            foreach ($item in $items)
+                {
+                $keep = If ($parts.Count -gt 1 -and ($messagesBefore -lt 2 -or $messageCount - $messagesBefore -lt 2)) { '\fpchatnobreak' } Else { '' }
+                if (-not $item.Side)
+                    {
+                    # (the empty argument stops Pandoc from reading a note that starts with "*" as a starred command)
+                    $parts += "$keep\fpchatnote{}$($item.Text)\fpchatitemend"
+                    continue
+                    }
+                if ($item.NewSender)
+                    {
+                    $parts += "$keep\fpchatname{$($item.Side)}$($item.Name)\fpchatitemend"
+                    $keep = ''
+                    }
+                $parts += "$keep\fpchatbubble{$($item.Side)}$($item.Text)\fpchatitemend"
+                $messagesBefore++
+                }
+            ($parts + '\fpchatend') -join "`n`n"
+            })
+
         # CriticMarkup
         # (deleted text can contain dashes, so match up to the first closing "--}")
         $content = $content -replace '({--)([\s\S]*?)(--})', '\st{$2}' # deletion
@@ -1475,6 +1544,25 @@ If ($buildEpub -ne "false")
             param($match)
             $typed = Split-Letter $match.Groups[1].Value
             ((@('::: typed') + $typed.Paragraphs + @($typed.Signature | Where-Object { $_ })) + ':::') -join "`n`n"
+            })
+
+        # text messages: each message is a bubble, with the sender's name above it when the sender changes
+        $content = [regex]::Replace($content, $textsPattern, {
+            param($match)
+            $parts = @(':::: texts')
+            foreach ($item in Split-Texts $match.Groups[1].Value $match.Groups[2].Value)
+                {
+                if (-not $item.Side)
+                    {
+                    $parts += "::: text-note`n$($item.Text)`n:::"
+                    continue
+                    }
+                $owner = If ($item.Side -eq 'r') { ' .text-me' } Else { '' }
+                if ($item.NewSender)
+                    { $parts += "::: {.text-name$owner}`n$($item.Name)`n:::" }
+                $parts += "::: {.text-message$owner}`n$($item.Text)`n:::"
+                }
+            ($parts + '::::') -join "`n`n"
             })
 
         # replace *** with scene separator (e.g., flourishes)

@@ -31,6 +31,17 @@ div.typed p { text-align: left; text-indent: 0; margin-bottom: 1em; }
 div.typed p:last-child { margin-bottom: 0; }
 div.typed + p { text-indent: 1.5em; }
 
+/* Text messages: bubbles as wide as their message, with the phone owner's on the right */
+div.texts { margin: 1em 1.5em; }
+div.texts p { text-align: left; text-indent: 0; margin: 0; }
+div.text-message { display: table; max-width: 70%; margin: 0.2em auto 0.2em 0; padding: 0.3em 0.6em; border: 1px solid #808080; border-radius: 0.8em; font-size: 0.9em; }
+div.text-message.text-me { margin: 0.2em 0 0.2em auto; background-color: #ebebeb; border-color: #ebebeb; }
+div.text-name { margin-top: 0.6em; font-size: 0.75em; color: #666666; }
+div.text-name p { margin: 0 0.8em; }
+div.text-name.text-me p { text-align: right; }
+div.text-note p { margin-top: 0.6em; text-align: center; font-size: 0.75em; color: #666666; }
+div.texts + p { text-indent: 1.5em; }
+
 /* Center all of our headings */
 h1, h2, h3, h4, h6 { text-align: center; }
 

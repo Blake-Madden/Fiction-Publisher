@@ -588,6 +588,34 @@ $endif$
 \newcommand{\fptypedstart}{\par\begingroup\typedfont
   \leftskip=1.5em\rightskip=1.5em plus 4em\relax\parfillskip=0pt plus 1fil\relax\parindent=0pt\relax\parskip=\baselineskip\relax}
 \newcommand{\fptypedend}{\par\endgroup\addvspace{\baselineskip}}
+%% Text messages: each message is a bubble, on the right (r) if it's from the phone's owner and on the left (l) otherwise.
+%% A bubble is as wide as its message, up to 70% of the line, and never splits across pages.
+%% A message is everything up to \fpchatitemend, so that Pandoc still converts its markdown.
+\newsavebox{\fpchatbox}
+\newdimen\fpchatwidth
+\let\fpchatitemend\relax
+\newcommand{\fpchatfont}{\small}
+\tikzset{fpchat r/.style={fill=black!8, draw=black!8}, fpchat l/.style={fill=white, draw=black!50}}
+\newcommand{\fpchatstart}{\par\addvspace{\baselineskip}\begingroup\parindent=0pt\relax}
+\newcommand{\fpchatend}{\par\endgroup\addvspace{\baselineskip}}
+% keeps the next item on the same page as the one before it
+\newcommand{\fpchatnobreak}{\par\nobreak}
+% puts a box on its own line, on the right (r), left (l) or neither (c), set in from both margins
+\newcommand{\fpchatline}[2]{\par\nointerlineskip
+  \hbox to\linewidth{\hskip1.5em\if r#1\hfil\fi#2\if l#1\hfil\fi\hskip1.5em}}
+\def\fpchatbubble#1#2\fpchatitemend{\par\addvspace{3pt plus 1pt}%
+  \fpchatwidth=.7\linewidth
+  \sbox{\fpchatbox}{\fpchatfont\strut#2}%
+  \ifdim\wd\fpchatbox>\fpchatwidth
+    \sbox{\fpchatbox}{\parbox{\fpchatwidth}{\fpchatfont\raggedright\strut#2\strut}}%
+  \fi
+  \fpchatline{#1}{\tikz\node[fpchat #1, rounded corners=7pt, inner xsep=7pt, inner ysep=4pt, line width=.4pt]{\usebox{\fpchatbox}};}}
+% the sender's name, kept with their message
+\def\fpchatname#1#2\fpchatitemend{\par\addvspace{8pt plus 2pt}%
+  \fpchatline{#1}{\hskip7pt{\footnotesize\color{black!60}#2}\hskip7pt}\nobreak\vskip2pt}
+% a note between the messages, such as a time
+\def\fpchatnote#1\fpchatitemend{\par\addvspace{8pt plus 2pt}%
+  \fpchatline{c}{\hfil{\footnotesize\color{black!60}#1}\hfil}}
 
 %% Artwork above each chapter heading in the main matter.
 %% It is drawn in the space above the heading, so it works with every chapter heading theme (but not fncychap).
