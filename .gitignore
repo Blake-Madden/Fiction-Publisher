@@ -7,6 +7,7 @@ Books/
 Example/Fiction-Publisher-Output/
 Example/.vscode/
 Pandoc/fonts/*
+!Pandoc/fonts/CedarvilleCursive-Regular.ttf
 !Pandoc/fonts/Cochineal-*.otf
 !Pandoc/fonts/Orbitron-*.ttf
 !Pandoc/fonts/ChunkFive-*.ttf

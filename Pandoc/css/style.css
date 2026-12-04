@@ -18,6 +18,13 @@ div.center p { text-indent: 0; text-align: center; }
 div.right p { text-indent: 0; text-align: right; }
 div.center + p, div.right + p { text-indent: 1.5em; }
 
+/* Letters and notes: set in from both margins and ragged right, with the greeting unindented and the signature aligned right */
+div.letter { margin: 1em 1.5em; }
+div.letter p { text-align: left; }
+div.letter p:first-child { text-indent: 0; }
+div.letter .letter-signature p { text-align: right; text-indent: 0; }
+div.letter + p { text-indent: 1.5em; }
+
 /* Center all of our headings */
 h1, h2, h3, h4, h6 { text-align: center; }
 

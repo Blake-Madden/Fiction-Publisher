@@ -31,6 +31,11 @@ $if(author-font)$
   $if(colophon-author-font-header)$$colophon-author-font-header$$else$Author name was set in$endif$ {\authorfont \authorfontname}. \par
 \fi
 $endif$
+$if(letter-font)$
+\StrDel{$letter-font$}{.ttf}[\letterfontname]%
+\StrDel{\letterfontname}{.otf}[\letterfontname]%
+$if(colophon-letter-font-header)$$colophon-letter-font-header$$else$Letters were set in$endif$ {\letterfont \letterfontname}. \par
+$endif$
 \def\colophondropcapheader{$if(colophon-drop-cap-font-header)$$colophon-drop-cap-font-header$$else$Drop caps were set in$endif$}
 \ifx\$drop-cap-style$\romance
   \colophondropcapheader\ {\dropcapfont TeX Gyre Chorus}. \par

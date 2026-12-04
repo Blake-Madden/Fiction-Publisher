@@ -11,3 +11,19 @@ Harold came down late, the *Gazette* folded under his arm. “Well,” he said, 
 “Someone was out there,” Mabel said.
 
 He looked at the sand, and then at the road, and for once he did not tell her it was only the wind.
+
+Under the mat, half soaked through, lay a folded sheet of paper. Mabel smoothed it open on the kitchen table.
+
+::: letter
+Dear Mabel,
+
+I am sorry for the knocking. I meant no fright by it, only to warn you that the tide will come higher tonight than it did last night, and higher still the night after.
+
+Leave the lamp in the window, and I will know you are safe.
+
+Yours in haste,
+
+— A friend from the harbor
+:::
+
+Harold read it twice and said nothing at all.

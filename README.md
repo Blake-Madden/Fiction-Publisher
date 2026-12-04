@@ -66,6 +66,7 @@ Refer [here](#your-book-structure) for the recommended file structure for your b
 - [X] Full-page illustrations
 - [X] Chapter subtitles and epigraphs
 - [X] Centered and right-aligned text
+- [X] Letters and notes, with an optional handwriting font
 - [X] Afterword, acknowledgments, reading group guide, and excerpt page templates
 - [X] Running headers showing the author, title, chapter, or series (PDF only)
 - [X] Customizable fonts for the main text, author name, and title
@@ -188,6 +189,8 @@ The following can be specified in a book project's "config.yml" file (which shou
 - **main-font**: The main body font for PDF output (can be a TTF/OTF filename in the "Pandoc/fonts" folder or font name). Default is Cochineal
 - **main-font-bold**, **main-font-italic**, **main-font-bold-italic**: The bold, italic, and bold italic variants of **main-font** (TTF/OTF filenames in the "Pandoc/fonts" folder or font names).
   These are needed when **main-font** is a font file; an installed font name will find its variants automatically
+- **letter-font**: The font for letters and notes, such as `CedarvilleCursive-Regular.ttf` (can be a TTF/OTF filename in the "Pandoc/fonts" folder or font name). A font file is also embedded in the ePub. Default is the main font
+- **letter-font-scale**: The size of **letter-font**, relative to the main text. Handwriting fonts usually look small at the same size. Default is `1.2`
 - **title-font**: The font for the book title on the title and half-title pages (can be a TTF/OTF filename in the "Pandoc/fonts" folder or font name)
 - **title-font-pointsize**: Font size of title in PDF output (default is 50)
 - **subtitle**: Optional subtitle
@@ -356,7 +359,7 @@ cast:
 
 - **colophon**: Whether to include a colophon page (detailing typesetting information) in the print output
 - **colophon-created-with**: The colophon's first sentence (default is "This book was created using LaTeX.")
-- **colophon-main-font-header**, **colophon-title-font-header**, **colophon-chapter-font-header**, **colophon-author-font-header**, **colophon-drop-cap-font-header**: The text before each font name in the colophon (defaults are "The main font was set in", "Title was set in", "Chapter headings were set in", "Author name was set in", and "Drop caps were set in")
+- **colophon-main-font-header**, **colophon-title-font-header**, **colophon-chapter-font-header**, **colophon-author-font-header**, **colophon-drop-cap-font-header**, **colophon-letter-font-header**: The text before each font name in the colophon (defaults are "The main font was set in", "Title was set in", "Chapter headings were set in", "Author name was set in", "Drop caps were set in", and "Letters were set in")
 
 ### Backmatter
 These pages follow the story in this order. A page is left out if its value isn't set.
@@ -560,6 +563,7 @@ The following fonts are included, licensed under the [SIL Open Font License](htt
 - [Orbitron](https://github.com/theleagueof/orbitron): used by the `scifi` drop cap and chapter heading styles
 - [Chunk Five](https://github.com/theleagueof/chunk): used by the `oldwest` drop cap and chapter heading styles
 - [Miama Nueva](https://ctan.org/pkg/miama): used by the `romance-cursive` chapter heading style
+- [Cedarville Cursive](https://fonts.google.com/specimen/Cedarville+Cursive): a handwriting font for **letter-font**
 
 The following font is included, licensed under the [GUST Font License](http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt):
 - [TeX Gyre Chorus](http://www.gust.org.pl/projects/e-foundry/tex-gyre): used by the `romance` drop cap style and `fantasy` chapter heading style
@@ -609,6 +613,20 @@ A book folder should have the following:
   ```
   ::: center
   NO ROOM AT THE INN
+  :::
+  ```
+- A letter or note goes in a `::: letter` block, which is set in from the margins and uses **letter-font**.
+  Its first paragraph is the greeting, and its last paragraph is the signature if it starts with a dash (which is removed in the built books).
+
+  ```
+  ::: letter
+  Dear Mabel,
+
+  Leave the lamp in the window, and I will know you are safe.
+
+  Yours in haste,
+
+  — A friend from the harbor
   :::
   ```
 

@@ -566,6 +566,17 @@ $endif$
 \newcommand{\fprightstart}{\par\begingroup\raggedleft\setlength{\parindent}{0pt}}
 \newcommand{\fprightend}{\par\endgroup}
 
+%% Letters and notes, from "::: letter" blocks: set in from both margins and ragged right, like handwriting.
+$if(letter-font)$
+\newfontfamily\letterfont{$letter-font$}[Scale=$if(letter-font-scale)$$letter-font-scale$$else$1.2$endif$, ItalicFont=$letter-font$, BoldFont=$letter-font$, BoldItalicFont=$letter-font$]
+$else$
+\newcommand{\letterfont}{}
+$endif$
+\newcommand{\fpletterstart}{\par\addvspace{\baselineskip}\begingroup\letterfont
+  \leftskip=1.5em\rightskip=1.5em plus 4em\relax\parfillskip=0pt plus 1fil\relax}
+\newcommand{\fplettersignature}{\par\leftskip=0pt plus 1fil\relax\rightskip=1.5em\relax\parfillskip=0pt\relax\parindent=0pt\relax}
+\newcommand{\fpletterend}{\par\endgroup\addvspace{\baselineskip}}
+
 %% Artwork above each chapter heading in the main matter.
 %% It is drawn in the space above the heading, so it works with every chapter heading theme (but not fncychap).
 $if(chapter-image)$

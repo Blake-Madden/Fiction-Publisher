@@ -283,6 +283,24 @@ function Split-ChapterTop
     return $result
     }
 
+# A letter or note: a "::: letter" block anywhere in a scene. Group 1 is its text.
+$letterPattern = '(?m)^:::+[ \t]*\{?[ \t]*\.?letter[ \t]*\}?[ \t]*\r?\n([\s\S]*?)\r?\n:::+[ \t]*$'
+
+# Splits a letter into its paragraphs and signature.
+# Like an epigraph's source, its last paragraph is the signature if it starts with a dash (which is removed).
+function Split-Letter
+    {
+    param([string]$Text)
+    $paragraphs = @($Text.Trim() -split '(?:\r?\n){2,}' | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    $signature = ''
+    if ($paragraphs.Count -gt 1 -and $paragraphs[-1] -match "^(?:$([char] 0x2014)|-{2,3})\s*(.+)$")
+        {
+        $signature = $Matches[1]
+        $paragraphs = $paragraphs[0..($paragraphs.Count - 2)]
+        }
+    return [pscustomobject]@{ Paragraphs = $paragraphs; Signature = $signature }
+    }
+
 # Returns the full-page illustrations (their file, line number, and image path) in the markdown files under a folder
 function Get-FullPageImages
     {
@@ -1077,6 +1095,23 @@ If (($coverImage.Length -gt 0) -and ($buildEpub -ne "false"))
     $coverImageOption = @("--epub-cover-image=$buildDir/$($fileInfo.Name)")
     }
 
+# The ePub's letters use letter-font, which is embedded if it's a file in the fonts folder.
+# Pandoc puts embedded fonts in the ePub's "fonts" folder, next to its "styles" folder.
+$letterFont = (Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'letter-font').Value
+$letterFontOptions = @()
+If ($letterFont -and ($buildEpub -ne "false"))
+    {
+    $letterFontScale = (Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'letter-font-scale').Value
+    $letterFontCss = "div.letter { font-family: 'Letter Font', '$([IO.Path]::GetFileNameWithoutExtension($letterFont))', cursive; font-size: $(If ($letterFontScale) { $letterFontScale } Else { '1.2' })em; }"
+    if ([IO.File]::Exists("$PSScriptRoot/Pandoc/fonts/$letterFont"))
+        {
+        $letterFontCss = "@font-face { font-family: 'Letter Font'; src: url('../fonts/$letterFont'); }`n$letterFontCss"
+        $letterFontOptions += "--epub-embed-font=$PSScriptRoot/Pandoc/fonts/$letterFont"
+        }
+    [IO.File]::WriteAllText("$buildDir/letter-font.css", $letterFontCss)
+    $letterFontOptions += "--css=$buildDir/letter-font.css"
+    }
+
 # The "dummy.txt" is just a blank input file required by pandoc when we build our template subfiles
 "" | Out-File -Encoding utf8 -LiteralPath "$buildDir/dummy.txt"
 
@@ -1290,6 +1325,16 @@ If ($buildPrint -ne "false")
         $content = $content -replace '(?m)^:::+[ \t]*\{?[ \t]*\.?(center|right)[ \t]*\}?[ \t]*\r?\n([\s\S]*?)\r?\n:::+[ \t]*$',
                                      "\fp`${1}start`n`n`$2`n`n\fp`${1}end"
 
+        # letters: the greeting isn't indented, and the signature is aligned right
+        $content = [regex]::Replace($content, $letterPattern, {
+            param($match)
+            $letter = Split-Letter $match.Groups[1].Value
+            $parts = @('\fpletterstart', ('\noindent ' + $letter.Paragraphs[0])) + @($letter.Paragraphs | Select-Object -Skip 1)
+            if ($letter.Signature)
+                { $parts += '\fplettersignature ' + $letter.Signature }
+            ($parts + '\fpletterend') -join "`n`n"
+            })
+
         # CriticMarkup
         # (deleted text can contain dashes, so match up to the first closing "--}")
         $content = $content -replace '({--)([\s\S]*?)(--})', '\st{$2}' # deletion
@@ -1383,6 +1428,16 @@ If ($buildEpub -ne "false")
                 }
             }
 
+        # letters: the signature gets its own block, so that it can be aligned right
+        $content = [regex]::Replace($content, $letterPattern, {
+            param($match)
+            $letter = Split-Letter $match.Groups[1].Value
+            $parts = @(':::: letter') + $letter.Paragraphs
+            if ($letter.Signature)
+                { $parts += "::: letter-signature`n$($letter.Signature)`n:::" }
+            ($parts + '::::') -join "`n`n"
+            })
+
         # replace *** with scene separator (e.g., flourishes)
         $sceneSeparator = Get-Content -LiteralPath "$bookDir/config.yml" | Select-String -Pattern '^scene-separator-html:[ ]*(.*)' | % {($_.matches.groups[1].Value) }
         if ($sceneSeparator.Length -gt 0)
@@ -1451,7 +1506,7 @@ If ($buildEpub -ne "false")
            $includeToc --toc-depth=1 `
            --template="$PSScriptRoot/Pandoc/templates/custom-epub.html" `
            $coverImageOption `
-           --css="$PSScriptRoot/Pandoc/css/style.css" -f markdown+smart -t epub3 -o "$outputDir/$bookName.epub" `
+           --css="$PSScriptRoot/Pandoc/css/style.css" $letterFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName.epub" `
            "$buildDir/praise.md" "$buildDir/copyright.md" $includeSeriesPageEpub "$buildDir/epigraph.md" "$buildDir/foreword.md" "$buildDir/preface.md" "$buildDir/maps.md" "$buildDir/cast.md" "$buildDir/content-note.md" `
            $epubMdFiles `
            "$buildDir/glossary.md" "$buildDir/call-to-action.md" "$buildDir/afterword.md" "$buildDir/acknowledgments.md" "$buildDir/reading-group-guide.md" `
@@ -1468,7 +1523,7 @@ If ($buildEpub -ne "false" -and $buildAmazonEpub -ne "false")
            $includeToc --toc-depth=1 `
            --template="$PSScriptRoot/Pandoc/templates/custom-epub.html" `
            $coverImageOption `
-           --css="$PSScriptRoot/Pandoc/css/style.css" -f markdown+smart -t epub3 -o "$outputDir/$bookName-amazon.epub" `
+           --css="$PSScriptRoot/Pandoc/css/style.css" $letterFontOptions -f markdown+smart -t epub3 -o "$outputDir/$bookName-amazon.epub" `
            "$buildDir/praise.md" "$buildDir/copyright.md" $includeSeriesPageAmazonEpub "$buildDir/epigraph.md" "$buildDir/foreword.md" "$buildDir/preface.md" "$buildDir/maps.md" "$buildDir/cast.md" "$buildDir/content-note.md" `
            $epubMdFiles `
            "$buildDir/glossary.md" "$buildDir/amazon-call-to-action.md" "$buildDir/afterword.md" "$buildDir/acknowledgments.md" "$buildDir/reading-group-guide.md" `
