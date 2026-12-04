@@ -377,6 +377,53 @@ function Get-FullPageImages
         }
     }
 
+# Returns what PDF/X-1a cares about in a PNG or JPEG: its Color ("gray", "rgb", or "cmyk") and whether it's transparent
+# (or $null if it isn't a PNG or JPEG). Both are read from the file's header.
+function Get-ImageColor
+    {
+    param([string]$Path)
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    # PNG: the color type is in the header (0 gray, 2 RGB, 3 palette, 4 gray with transparency, 6 RGB with transparency),
+    # and a tRNS section before the image data adds transparency to the others
+    if ($bytes.Length -gt 33 -and $bytes[0] -eq 0x89 -and $bytes[1] -eq 0x50 -and $bytes[2] -eq 0x4E -and $bytes[3] -eq 0x47)
+        {
+        $type = $bytes[25]
+        $hasTrns = $false
+        $i = 8
+        while ($i + 8 -le $bytes.Length)
+            {
+            # cast to [long] first, because shifting a byte keeps it a byte
+            $length = ([long]$bytes[$i] -shl 24) -bor ([long]$bytes[$i + 1] -shl 16) -bor ([long]$bytes[$i + 2] -shl 8) -bor $bytes[$i + 3]
+            $chunk = [Text.Encoding]::ASCII.GetString($bytes, $i + 4, 4)
+            if ($chunk -eq 'tRNS')
+                { $hasTrns = $true }
+            if ($chunk -in 'IDAT', 'IEND')
+                { break }
+            $i += 12 + $length
+            }
+        return [pscustomobject]@{ Color = $(If ($type -in 0, 4) { 'gray' } Else { 'rgb' }); Transparent = ($type -in 4, 6) -or $hasTrns }
+        }
+    # JPEG: the frame header (markers C0 to CF, apart from C4, C8, and CC) gives the number of channels
+    # (1 gray, 3 RGB, 4 CMYK), and JPEGs can't be transparent
+    if ($bytes.Length -gt 4 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xD8)
+        {
+        $i = 2
+        while ($i + 9 -lt $bytes.Length -and $bytes[$i] -eq 0xFF)
+            {
+            $marker = $bytes[$i + 1]
+            if ($marker -eq 0xFF)
+                { $i++; continue }
+            if ($marker -ge 0xC0 -and $marker -le 0xCF -and $marker -notin 0xC4, 0xC8, 0xCC)
+                {
+                $color = @{ 1 = 'gray'; 3 = 'rgb'; 4 = 'cmyk' }[[int]$bytes[$i + 9]]
+                return [pscustomobject]@{ Color = $color; Transparent = $false }
+                }
+            $i += 2 + ([int]$bytes[$i + 2] -shl 8) + $bytes[$i + 3]
+            }
+        }
+    return $null
+    }
+
 # Validates an ISBN-10 or ISBN-13 check digit (hyphens and spaces are ignored)
 function Test-Isbn
     {
@@ -490,6 +537,31 @@ function Test-BookProject
     if ($buildPrint -and $fullPageImages.Count -and (Get-ConfigValue $lines 'bleed').Value -ne 'true')
         {
         $issues.Add([pscustomobject]@{ File = $fullPageImages[0].File; Line = $fullPageImages[0].Line; Severity = 'error'; Message = "Full-page illustrations are printed to the edge of the page, so they need 'bleed: true' in config.yml." })
+        }
+
+    # PDF/X-1a doesn't allow color (RGB) images or transparency, so the print book's images are checked when pdf-x is on
+    if ($buildPrint -and (Get-ConfigValue $lines 'pdf-x').Value -eq 'true')
+        {
+        $printImages = @()
+        if ($publisherLogo)
+            { $printImages += [pscustomobject]@{ File = $configPath; Line = $publisherLogo.Line; Name = "publisher-logo '$($publisherLogo.Value)'"; Path = $publisherLogo.Value } }
+        $printChapterImage = Get-ConfigValue $lines 'chapter-image'
+        if ($printChapterImage -and -not (Get-ConfigValue $lines 'fancy-chapter').Value)
+            { $printImages += [pscustomobject]@{ File = $configPath; Line = $printChapterImage.Line; Name = "chapter-image '$($printChapterImage.Value)'"; Path = $printChapterImage.Value } }
+        foreach ($map in @($maps | Where-Object { $_.Key -eq 'image' -and $_.Value }))
+            { $printImages += [pscustomobject]@{ File = $configPath; Line = $map.Line; Name = "map image '$($map.Value)'"; Path = $map.Value } }
+        foreach ($image in $fullPageImages)
+            { $printImages += [pscustomobject]@{ File = $image.File; Line = $image.Line; Name = "Full-page illustration '$($image.Path)'"; Path = $image.Path } }
+        foreach ($image in $printImages)
+            {
+            if (-not [IO.File]::Exists("$bookDir/$($image.Path)"))
+                { continue }
+            $color = Get-ImageColor "$bookDir/$($image.Path)"
+            if ($color -and $color.Color -eq 'rgb')
+                { $issues.Add([pscustomobject]@{ File = $image.File; Line = $image.Line; Severity = 'warning'; Message = "$($image.Name) is a color (RGB) image, which PDF/X-1a doesn't allow. Save it as grayscale, or as a CMYK JPEG." }) }
+            if ($color -and $color.Transparent)
+                { $issues.Add([pscustomobject]@{ File = $image.File; Line = $image.Line; Severity = 'warning'; Message = "$($image.Name) has transparency, which PDF/X-1a doesn't allow. Put it on a white background." }) }
+            }
         }
 
     # chapter subtitles and epigraphs only work right after the heading at the top of a chapter's first scene
@@ -664,7 +736,7 @@ function Get-RequiredLatexPackages
     foreach ($template in $templates)
         {
         if (-not [IO.File]::Exists($template))
-            { continue } # (reported by the project review)
+            { continue } # reported by the project review
         $inSkippedBlock = $false
         foreach ($line in [IO.File]::ReadAllLines($template))
             {
@@ -930,8 +1002,8 @@ foreach ($file in $mdFiles)
     # a space before an ellipsis is allowed
     Test-FormatIssue -Pattern '(\w+[ ]+[,;:?!]|\w+[ ]+[.](?![.]))' `
                      -Message "space before punctuation (`"{0}`"). Consider removing the space."
-    # (words must be at least two letters, so that numbers like "1,000" and abbreviations like "e.g." and "U.S." are allowed;
-    #  the following word is only looked ahead at so that it can be checked too, as in "Why?Because;nothing")
+    # Words must be at least two letters, so that numbers like "1,000" and abbreviations like "e.g." and "U.S." are allowed.
+    # The following word is only looked ahead at so that it can be checked too, as in "Why?Because;nothing"
     Test-FormatIssue -Pattern '(?=(\w*[a-z]{2,}([,;:][A-Za-z]|[.?!][A-Z][a-z])\w*))\w*[a-z]{2,}[,;:.?!]' -CaseSensitive -ValueGroup 1 `
                      -Message "missing space after punctuation (`"{0}`")."
     Test-FormatIssue -Pattern '([^\s]+)((\r\n){3,}|\n{3,}|\r{3,})([^\s]+)' `
@@ -1153,7 +1225,7 @@ $buildPrint = Get-Content -LiteralPath "$bookDir/config.yml" | Select-String -Pa
 If ($buildDraft -ne "false")
    {
     Write-Output "Building draft copy..."
-    # (the draft is built before switching to the build folder, so images/... is looked up there with --resource-path)
+    # the draft is built before switching to the build folder, so images/... is looked up there with --resource-path
     Invoke-Pandoc --toc --resource-path="$buildDir" "$bookDir/config.yml" --reference-doc "$PSScriptRoot/Pandoc/templates/draft.docx" $mdFiles -o "$outputDir/$bookName DRAFT.docx"
     }
 
@@ -1468,7 +1540,7 @@ If ($buildPrint -ne "false")
                 $keep = If ($parts.Count -gt 1 -and ($messagesBefore -lt 2 -or $messageCount - $messagesBefore -lt 2)) { '\fpchatnobreak' } Else { '' }
                 if (-not $item.Side)
                     {
-                    # (the empty argument stops Pandoc from reading a note that starts with "*" as a starred command)
+                    # the empty argument stops Pandoc from reading a note that starts with "*" as a starred command
                     $parts += "$keep\fpchatnote{}$($item.Text)\fpchatitemend"
                     continue
                     }

@@ -498,6 +498,7 @@ The colophon is the last page of the print output.
 - **build-print**: `false` to not build a PDF file. Default is `true`.
 - **pdf-x**: `true` to make the print PDF PDF/X-1a:2001 compliant, which IngramSpark asks for and KDP prefers. Default is `false`.
   Colors are converted to CMYK, so use grayscale or CMYK images without transparency.
+  The build warns about print images that are RGB or have transparency.
 - **pdf-engine**: The TeX engine for the print PDF, `lualatex` or `xelatex`.
   Default is `lualatex`, which also evens out word spacing by slightly stretching or shrinking letters.
 
