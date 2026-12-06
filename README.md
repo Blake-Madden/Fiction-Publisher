@@ -158,7 +158,17 @@ Configure it first (this adds its VS Codium/VS Code build tasks), then build it 
 
 The print PDF looks like this (blank pages not shown):
 
-![Pages of the example book](docs/example-pages.png)
+Front matter:
+
+![Front matter of the example book](docs/example-frontmatter.png)
+
+Body:
+
+![Body of the example book](docs/example-body.png)
+
+Back matter:
+
+![Back matter of the example book](docs/example-backmatter.png)
 
 ### Using VS Codium / VS Code
 

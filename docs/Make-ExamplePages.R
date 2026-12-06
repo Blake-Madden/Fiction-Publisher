@@ -1,4 +1,5 @@
-# Rebuilds 'docs/example-pages.png' from the example book's print PDF,
+# Rebuilds 'docs/example-frontmatter.png', 'docs/example-body.png', and 'docs/example-backmatter.png'
+# from the example book's print PDF,
 # and 'docs/chapter-headings.png' by building a one-chapter book with each heading theme.
 # (Just for use by this library's maintainer.)
 # Build the example and then run this script:
@@ -60,23 +61,43 @@ layoutGrid <- function(cells, perRow)
 # example pages
 ###############################################################
 
-# render each page, but leave out the blank ones
-pageWidth <- 340
-pages <- list()
-for (i in seq_len(pdf_info(pdfFile)$pages))
-  {
-  bitmap <- pdf_render_page(pdfFile, page = i, dpi = 150)
-  if (!any(isInk(bitmap)))
-    next
-  page <- image_read(bitmap)
-  page <- image_background(page, "white")
-  page <- image_resize(page, paste0(pageWidth, "x"))
-  pages[[length(pages) + 1]] <- image_border(page, pageBorder, "1x1")
-  }
+# split the pages into front matter, body, and back matter;
+# body pages start with a part or chapter heading or with a page number,
+# and the back matter starts at the first page after the body that doesn't
+pageText <- trimws(pdf_text(pdfFile))
+isBodyPage <- grepl("^(Part|Chapter)\\b|^[0-9]+\\s", pageText)
+bodyStart <- which(grepl("^(Part|Chapter)\\b", pageText))[1]
+if (is.na(bodyStart))
+  stop("Could not find where the body starts in ", pdfFile)
+backStart <- which(seq_along(pageText) > bodyStart & nzchar(pageText) & !isBodyPage)[1]
+if (is.na(backStart))
+  stop("Could not find where the back matter starts in ", pdfFile)
 
-outFile <- file.path(docsDir, "example-pages.png")
-image_write(layoutGrid(pages, 5), outFile, format = "png")
-cat("Wrote", normalizePath(outFile), "with", length(pages), "pages\n")
+sections <- list(
+  frontmatter = seq_len(bodyStart - 1),
+  body = bodyStart:(backStart - 1),
+  backmatter = backStart:length(pageText))
+
+# render each section's pages, but leave out the blank ones
+pageWidth <- 340
+for (section in names(sections))
+  {
+  pages <- list()
+  for (i in sections[[section]])
+    {
+    bitmap <- pdf_render_page(pdfFile, page = i, dpi = 150)
+    if (!any(isInk(bitmap)))
+      next
+    page <- image_read(bitmap)
+    page <- image_background(page, "white")
+    page <- image_resize(page, paste0(pageWidth, "x"))
+    pages[[length(pages) + 1]] <- image_border(page, pageBorder, "1x1")
+    }
+
+  outFile <- file.path(docsDir, paste0("example-", section, ".png"))
+  image_write(layoutGrid(pages, 4), outFile, format = "png")
+  cat("Wrote", normalizePath(outFile), "with", length(pages), "pages\n")
+  }
 
 ###############################################################
 # chapter headings
