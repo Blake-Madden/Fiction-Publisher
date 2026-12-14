@@ -42,6 +42,10 @@ $if(publisher)$<br />$elseif(website)$<br />$endif$
 
 <p style="text-indent: 0;"><strong>$if(cc-no-restrictions-header)$$cc-no-restrictions-header$$else$No additional restrictions$endif$</strong>---$if(cc-no-restrictions)$$cc-no-restrictions$$else$You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.$endif$</p><br />
 
+$if(show-fiction-disclaimer)$
+<p style="text-indent: 0;">$if(fiction-disclaimer-statement)$$fiction-disclaimer-statement$$else$This is a work of fiction. Names, characters, places, and incidents either are the product of the author's imagination or are used fictitiously.$endif$</p><br />
+$endif$
+
 $for(contributors)$
 $if(contributors.cover-artist)$
 <p class="center" style="text-indent: 0;">$if(cover-artist-header)$$cover-artist-header$$else$Cover Artist:$endif$ $for(contributors)$$contributors.cover-artist$$endfor$</p><br />

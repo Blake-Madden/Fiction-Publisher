@@ -1399,14 +1399,18 @@ Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.ym
 $copyrightPage = Get-Content -LiteralPath "$bookDir/config.yml" | Select-String -Pattern '^copyright-page:[ ]*([\w-]*)' | % {($_.matches.groups[1].Value) }
 $copyrightPage = If ($copyrightPage.Length -gt 0) { $copyrightPage } Else { "creative-commons" }
 
+# The fiction disclaimer is shown unless "fiction-disclaimer: false" is in the metadata file
+$fictionDisclaimer = Get-ConfigValue (Get-Content -LiteralPath "$bookDir/config.yml") 'fiction-disclaimer'
+$copyrightVariables = If ($fictionDisclaimer -and $fictionDisclaimer.Value -eq 'false') { @() } Else { @('-V', 'show-fiction-disclaimer=true') }
+
 # Create the latex copyright file to insert into the print documents.
 # Note that we are simply using the copyright template and expanding the variables from our config.yml into it.
-Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.yml" -o "$buildDir/copyright.tex" -t latex `
+Invoke-Pandoc --pdf-engine=$pdfEngine --metadata-file "$buildDir/config-print.yml" $copyrightVariables -o "$buildDir/copyright.tex" -t latex `
        --template="$PSScriptRoot/Pandoc/templates/copyright/$copyrightPage.tex" "$buildDir/dummy.txt"
 
 # Create the copyright file to insert into the epub documents.
 # Also, note that we are simply using the copyright template and expanding the variables from our config.yml into it.
-Invoke-Pandoc --metadata-file "$buildDir/config-epub.yml" -o "$buildDir/copyright.md" `
+Invoke-Pandoc --metadata-file "$buildDir/config-epub.yml" $copyrightVariables -o "$buildDir/copyright.md" `
        --template="$PSScriptRoot/Pandoc/templates/copyright/$copyrightPage.md" `
        "$buildDir/dummy.txt"
 Copy-Item -Path "$PSScriptRoot/Pandoc/templates/copyright/ccbynasa.png" -Destination "$buildDir/ccbynasa.png"

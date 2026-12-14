@@ -147,6 +147,8 @@
         "publisher-address-html": { "$ref": "#/definitions/text", "description": "HTML-formatted publisher address (ePub copyright page)." },
         "moral-rights": { "$ref": "#/definitions/switch", "description": "true to add \"The moral right of the author has been asserted.\" to the copyright page. Default is false." },
         "moral-rights-statement": { "$ref": "#/definitions/text", "description": "The moral rights sentence on the copyright page. Default is \"The moral right of the author has been asserted.\"." },
+        "fiction-disclaimer": { "$ref": "#/definitions/switch", "description": "true to add a statement that the book is a work of fiction to the copyright page. Default is true." },
+        "fiction-disclaimer-statement": { "$ref": "#/definitions/text", "description": "The fiction disclaimer on the copyright page, if you want different wording." },
         "all-rights-reserved": { "$ref": "#/definitions/text", "description": "The \"All rights reserved...\" statement on the commercial copyright page that can be customized." },
         "request-permissions": { "$ref": "#/definitions/text", "description": "The text before the author's e-mail on the commercial copyright page. Default is \"To request permissions, contact the author at\"." },
         "stripped-book-notice": { "$ref": "#/definitions/text", "description": "The boxed \"If you purchased this book without a cover...\" notice on the commercial PDF copyright page that can be customized." },

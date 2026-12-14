@@ -16,6 +16,10 @@ $if(email)$
 <p style="text-indent: 0;">$if(request-permissions)$$request-permissions$$else$To request permissions, contact the author at$endif$ $email$.</p><br />
 $endif$
 
+$if(show-fiction-disclaimer)$
+<p style="text-indent: 0;">$if(fiction-disclaimer-statement)$$fiction-disclaimer-statement$$else$This is a work of fiction. Names, characters, places, and incidents either are the product of the author's imagination or are used fictitiously.$endif$</p><br />
+$endif$
+
 $if(paperback-isbn-13)$
 <p style="text-indent: 0;">ISBN-13: $paperback-isbn-13$ ($if(isbn-paperback-header)$$isbn-paperback-header$$else$paperback$endif$)</p>
 $endif$

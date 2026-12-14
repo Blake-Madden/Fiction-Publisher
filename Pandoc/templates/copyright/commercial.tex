@@ -41,6 +41,11 @@ $if(email)$
 \noindent $if(request-permissions)$$request-permissions$$else$To request permissions, contact the author at$endif$ $email$. \par
 $endif$
 
+$if(show-fiction-disclaimer)$
+\vspace{0.4cm}
+\noindent $if(fiction-disclaimer-statement)$$fiction-disclaimer-statement$$else$This is a work of fiction. Names, characters, places, and incidents either are the product of the author's imagination or are used fictitiously.$endif$ \par
+$endif$
+
 % If ISBNs are defined in Yaml front matter then write them here
 $if(paperback-isbn-13)$\vspace{0.4cm}
 $elseif(paperback-isbn-10)$\vspace{0.4cm}

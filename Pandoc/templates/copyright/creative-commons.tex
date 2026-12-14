@@ -66,7 +66,13 @@ $endif$
           \item \textbf{$if(cc-sharealike-header)$$cc-sharealike-header$$else$ShareAlike$endif$}---$if(cc-sharealike)$$cc-sharealike$$else$If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.$endif$ \par
       \end{itemize}
     \textbf{$if(cc-no-restrictions-header)$$cc-no-restrictions-header$$else$No additional restrictions$endif$}---$if(cc-no-restrictions)$$cc-no-restrictions$$else$You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.$endif$
-    
+$if(show-fiction-disclaimer)$
+
+% Write the fiction disclaimer
+    \vspace{0.4cm}
+    \noindent $if(fiction-disclaimer-statement)$$fiction-disclaimer-statement$$else$This is a work of fiction. Names, characters, places, and incidents either are the product of the author's imagination or are used fictitiously.$endif$
+$endif$
+
 % Add a vertical space
     \vspace{.5cm}
     

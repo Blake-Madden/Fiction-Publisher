@@ -255,6 +255,8 @@ The following can be specified in a book project's "config.yml" file (which shou
 - **publisher-address-html**: HTML-formatted publisher address (used on ePub copyright page)
 - **moral-rights**: `true` to add "The moral right of the author has been asserted." to the copyright page, a line common in UK books (default is `false`)
 - **moral-rights-statement**: The moral rights sentence, if you want different wording
+- **fiction-disclaimer**: `true` to add a "This is a work of fiction..." statement to the copyright page (default is `true`)
+- **fiction-disclaimer-statement**: The fiction disclaimer, if you want different wording
 - **all-rights-reserved**: The "All rights reserved..." statement on the `commercial` copyright page (default is the English statement)
 - **request-permissions**: The text before the author's e-mail on the `commercial` copyright page (default is "To request permissions, contact the author at")
 - **some-rights-reserved**, **published-by-header**: The "Some rights reserved." and "Published by" text on the `creative-commons` copyright page

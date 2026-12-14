@@ -107,6 +107,8 @@ publisher:
 # copyright-page: creative-commons
 # moral-rights: false
 # moral-rights-statement:
+# fiction-disclaimer: true
+# fiction-disclaimer-statement:
 # all-rights-reserved:
 # request-permissions:
 # stripped-book-notice:
